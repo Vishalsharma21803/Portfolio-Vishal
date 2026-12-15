@@ -1,3 +1,4 @@
+import "./interactions.js";
 const projects = [
   {
     id: "deployments",
@@ -51,13 +52,25 @@ const arrow =
   '<svg aria-hidden="true" class="icon"><use href="#diagonal"/></svg>';
 projects.forEach((p, index) => {
   const cover = `<img loading="lazy" src="/${p.id}.webp" width="1536" height="1024" alt="${p.alt}">`;
-  const meta = `<p class="meta">0${index + 1} / ${p.category} · ${p.year}</p>`;
   const card = document.createElement("button");
   card.type = "button";
-  card.className = "project reveal";
-  card.innerHTML = `<figure>${cover}</figure>
-    <div>${meta}<h3>${p.title}</h3><p>${p.summary}</p><span class="read">View project ${arrow}</span></div>`;
-  select(".projects").append(card);
+  card.className = "project";
+
+  const tech = [
+    ["React", "Node.js", "Docker"],
+    ["TypeScript", "PostgreSQL", "Firebase"],
+    ["React", "MongoDB", "Cloudinary"],
+  ];
+  card.innerHTML = `<div class="description">
+    <div class="folio"><b>0${index + 1} <i>/ 03</i></b> ${p.category} · ${p.year}</div>
+    <h3>${p.title}</h3><p>${p.summary}</p>
+    <div class="tech">${tech[index].map((n) => "<span>" + n + "</span>").join("")}</div>
+    <span class="read">View project <span>${arrow}</span></span>
+  </div><figure>${cover}</figure>`;
+  const slide = document.createElement("div");
+  slide.className = "slide";
+  slide.append(card);
+  select(".projects").append(slide);
   card.onclick = () => {
     select("article").innerHTML = `${cover}<div>
       <p class="meta">${p.category} · ${p.year} · Concept mockup</p>

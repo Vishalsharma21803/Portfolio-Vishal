@@ -434,38 +434,6 @@ h2 span {
   opacity: 0;
   transform: translateY(36px);
 }
-.projects {
-  display: grid;
-  gap: 4vw;
-}
-.project {
-  display: grid;
-  grid-template-columns: 55% 1fr;
-  gap: 6vw;
-  align-items: center;
-  text-align: left;
-}
-.project:nth-child(even) {
-  grid-template-columns: 1fr 55%;
-}
-.project:nth-child(even) figure {
-  order: 2;
-}
-figure {
-  margin: 0;
-  overflow: hidden;
-  border-radius: 1.6vw;
-  background: #f6ebde;
-}
-figure img {
-  width: 100%;
-  height: auto;
-  transition: transform 0.7s var(--spring);
-}
-.project:hover img {
-  transform: scale(1.055);
-}
-.project h3,
 dialog h3 {
   font-size: clamp(34px, 3.65vw, 80px);
   letter-spacing: -0.065em;
@@ -486,26 +454,9 @@ article p:not(.meta) {
   line-height: 1.5;
   letter-spacing: -0.023em;
 }
-.project p:not(.meta),
-details p,
 dialog p:not(.meta) {
   color: #58534e;
   max-width: 42em;
-}
-.read {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 2em;
-  font-weight: 650;
-  border-bottom: 1px solid;
-  padding-bottom: 5px;
-}
-.read svg {
-  transition: transform 0.3s;
-}
-.project:hover .read svg {
-  transform: translate(3px, -3px);
 }
 .about {
   background: var(--ink);
@@ -793,14 +744,6 @@ article strong {
   }
 }
 @media (max-width: 960px) {
-  .project,
-  .project:nth-child(even) {
-    grid-template-columns: 50% 1fr;
-    gap: 4vw;
-  }
-  .projects {
-    gap: 8vw;
-  }
   .about {
     grid-template-columns: 42% 1fr;
     gap: 4%;
@@ -914,27 +857,8 @@ article strong {
   .autograph {
     display: none;
   }
-  .projects {
-    gap: 62px;
-  }
-  .project,
-  .project:nth-child(even),
   .about {
     grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .project:nth-child(even) figure {
-    order: 0;
-  }
-  figure {
-    border-radius: 17px;
-  }
-  .project h3 {
-    margin: 12px 0;
-    font-size: clamp(32px, 7vw, 44px);
-  }
-  .read {
-    margin-top: 1.3em;
   }
   .section {
     padding-block: 72px;

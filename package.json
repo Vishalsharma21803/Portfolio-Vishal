@@ -14,6 +14,7 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/caveat": "^5.3.1",
     "compression": "^1.8.2",
+    "simple-icons": "^16.41.0",
     "sirv": "^3.0.2",
     "three": "^0.187.0"
   },
