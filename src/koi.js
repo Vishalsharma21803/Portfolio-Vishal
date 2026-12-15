@@ -64,6 +64,124 @@ function drawKoi(c, x, y, angle, size, phase, color = "#ff4619") {
   c.restore();
 }
 
+// The small companion has a side profile so its expressions read at cursor size.
+const shapes = {
+  fan: "M-13 0C-22 -7 -31 -17 -29 -5Q-29 -2 -26 0C-34 13 -25 14 -13 0Z",
+  crest: "M-10 -9Q-12 -19 -5 -16Q1 -22 7 -11Z",
+  belly: "M-17 0C-11 -16 8 -18 16 -8C24 2 16 13 3 13Q-10 13 -17 0Z",
+  cream: "M-18 -1Q-6 12 21 5L19 17H-18Z",
+  stripe: "M-8 -13Q-12 0 -6 12L1 13Q-5 -1 3 -14Z",
+  flipper: "M1 4Q-11 0 -10 8Q-7 14 1 4Z",
+  grin: "M13 3Q15 6 17 2",
+  happy: "M6 0Q9 -5 12 0",
+  sleep: "M6 -1Q9 2 12 -1",
+  heart: "M0 5C-12 -2 -4 -9 0 -4C4 -9 12 -2 0 5Z",
+};
+for (const key in shapes) shapes[key] = new Path2D(shapes[key]);
+function cartoon(c, heading, phase, age, tap, time) {
+  const ink = "#432734",
+    tangerine = "#ff7227";
+  const sleepy = age > 4800;
+  const joy = tap < 0.8;
+  const blink = time % 3550 < 118;
+  const facing = Math.cos(heading);
+  const pitch = Math.asin(Math.sin(heading)) * 0.9;
+  const bounce = joy ? Math.sin((tap / 0.8) * Math.PI) : 0;
+  const wag = Math.sin(phase);
+  function paint(path, color, outline = true) {
+    c.fillStyle = color;
+    c.fill(path);
+    if (outline) {
+      c.strokeStyle = ink;
+      c.stroke(path);
+    }
+  }
+  c.save();
+  c.translate(56, 56 - bounce * 6);
+  c.lineWidth = 1.48;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  // Keep the fish upright on leftward turns, with a little banking on climbs.
+  c.scale(facing < 0 ? -1 : 1, 1);
+  c.rotate(pitch + wag * 0.052 - bounce * 0.38);
+  c.scale(0.98 + bounce * 0.08, 0.98 + Math.sin(phase * 0.52) * 0.032);
+  c.save();
+  c.translate(-14, 0);
+  c.rotate(wag * 0.39);
+  c.scale(0.92 + 0.12 * Math.cos(phase), 1);
+  c.translate(14, 0);
+  paint(shapes.fan, "#ff9841");
+  c.strokeStyle = "#c84218";
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(-20, 0);
+  c.lineTo(-25, -4);
+  c.moveTo(-20, 0);
+  c.lineTo(-25, 4);
+  c.stroke();
+  c.restore();
+  paint(shapes.crest, "#ffc347");
+  paint(shapes.belly, tangerine);
+  c.save();
+  c.clip(shapes.belly);
+  paint(shapes.cream, "#fff2ca", false);
+  paint(shapes.stripe, "#fff9e8", false);
+  c.beginPath();
+  c.ellipse(-1, -10, 6, 1.4, -0.17, 0, tau);
+  c.fillStyle = "#fff9db9e";
+  c.fill();
+  c.restore();
+  c.strokeStyle = ink;
+  c.stroke(shapes.belly);
+  c.save();
+  c.translate(1, 4);
+  c.rotate(0.42 * Math.sin(phase + 0.8));
+  c.translate(-1, -4);
+  paint(shapes.flipper, "#ffbd4c");
+  c.restore();
+  c.beginPath();
+  c.ellipse(5.3, 4.4, 3.4, 1.9, 0, 0, tau);
+  c.fillStyle = "#f94c51";
+  c.fill();
+  c.strokeStyle = "#301929";
+  c.lineWidth = 1.72;
+  if (sleepy || blink || joy) c.stroke(joy ? shapes.happy : shapes.sleep);
+  else {
+    dot(c, 9, -1.8, 5.1, "#ffefd7");
+    dot(c, 9.5, -1.65, 4.15, "#291d2b");
+    dot(c, 10.8, -3.2, 1.38, "white");
+    dot(c, 8.3, 0.2, 0.72, "#fff7d9");
+  }
+  if (sleepy) dot(c, 15, 3, 1.4, ink);
+  else c.stroke(shapes.grin);
+  c.restore();
+  if (tap < 1) {
+    c.save();
+    c.translate(55 + 6 * Math.sin(tap * 5), 31 - 20 * tap);
+    c.scale(1 + tap * 0.36, 1 + tap * 0.36);
+    c.globalAlpha = Math.min(1, 3 - 3 * tap);
+    c.lineWidth = 1.25;
+    c.strokeStyle = "white";
+    c.fillStyle = "#fe3060";
+    c.fill(shapes.heart);
+    c.stroke(shapes.heart);
+    c.restore();
+  } else if (sleepy) {
+    c.save();
+    c.fillStyle = ink;
+    c.strokeStyle = "white";
+    c.lineWidth = 2;
+    for (let i = 0; i < 2; i++) {
+      const t = (time / 2200 + i * 0.5) % 1;
+      c.globalAlpha = Math.sin(t * Math.PI);
+      c.font = "bold " + (8 + t * 6) + "px sans-serif";
+      c.strokeText("z", 57 + t * 9, 32 - 21 * t);
+      c.fillText("z", 57 + t * 9, 32 - 21 * t);
+    }
+    c.restore();
+  }
+}
+
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 function companion() {
   const toggle = document.querySelector(".fish-toggle");
@@ -87,6 +205,7 @@ function companion() {
     phase = 0,
     last,
     lastMove = 0,
+    lastTap = -Infinity,
     frameId,
     burst = -1,
     travelling = false;
@@ -134,7 +253,14 @@ function companion() {
     canvas.style.transform =
       "translate3d(" + (x - 56) + "px," + (y - 56 + bob) + "px,0)";
     ctx.clearRect(0, 0, 112, 112);
-    drawKoi(ctx, 56, 56, heading + 0.055 * Math.sin(phase), 0.92, phase);
+    cartoon(
+      ctx,
+      heading,
+      phase,
+      time - lastMove,
+      (time - lastTap) / 1000,
+      time,
+    );
     if (burst >= 0) {
       for (let i = 0; i < 3; i++) {
         const t = burst - i * 0.16;
@@ -176,7 +302,7 @@ function companion() {
     { passive: true },
   );
   document.addEventListener("pointerdown", () => {
-    lastMove = performance.now();
+    lastMove = lastTap = performance.now();
     burst = 0;
   });
   document.addEventListener("pointerleave", stop);
