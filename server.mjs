@@ -1,0 +1,36 @@
+import http from "node:http";
+import { fileURLToPath } from "node:url";
+import sirv from "sirv";
+import compression from "compression";
+
+const serve = sirv(fileURLToPath(new URL("./dist", import.meta.url)), {
+  etag: true,
+  maxAge: 0,
+});
+const compress = compression();
+export function createServer() {
+  return http.createServer((req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    );
+    if (!["HEAD", "GET"].includes(req.method)) return res.writeHead(405).end();
+    compress(req, res, () =>
+      serve(req, res, () => res.writeHead(404).end("Not found")),
+    );
+  });
+}
+if (import.meta.main) {
+  createServer().listen(
+    Number(process.env.PORT || 4187),
+    "127.0.0.1",
+    function () {
+      console.log(
+        "Portfolio running at http://127.0.0.1:" + this.address().port,
+      );
+    },
+  );
+}
