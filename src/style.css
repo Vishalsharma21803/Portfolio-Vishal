@@ -272,64 +272,44 @@ nav a:hover:after,
 }
 
 .availability {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.55em;
+  gap: 0.75em;
+  padding-left: 0.25em;
   font-weight: 620;
   font-size: clamp(15px, 1.18vw, 26px);
   letter-spacing: -0.025em;
 }
-.availability svg {
-  width: 1.95em;
-  height: 1.95em;
-  animation: hello 5s ease-in-out infinite;
-  rotate: -10deg;
-  overflow: visible;
+.availability::before,
+.availability::after {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
 }
-#sunny ellipse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 4.5s linear infinite;
+.availability::before {
+  box-shadow: 0 0 0 0.24em #fffaf32e;
 }
-.availability:hover svg {
-  animation: happy 0.7s ease;
+.availability::after {
+  position: absolute;
+  left: 0.25em;
+  opacity: 0;
 }
-@keyframes blink {
-  0%,
-  42%,
-  46%,
-  50%,
-  54%,
-  100% {
-    transform: scaleY(1);
-  }
-  44%,
-  52% {
-    transform: scaleY(0.05);
+@media (prefers-reduced-motion: no-preference) {
+  .availability::after {
+    animation: availability-pulse 2.6s ease-out infinite;
   }
 }
-@keyframes hello {
-  0%,
-  72%,
-  100% {
-    transform: none;
+@keyframes availability-pulse {
+  from {
+    opacity: 0.48;
   }
-  78% {
-    transform: translateY(-20%) rotate(18deg);
-  }
-  84% {
-    transform: rotate(-10deg);
-  }
-  90% {
-    transform: translateY(-10%) rotate(12deg);
-  }
-}
-@keyframes happy {
-  40% {
-    transform: translateY(-22%) rotate(28deg) scale(1.15);
-  }
-  75% {
-    transform: rotate(-12deg);
+  68%,
+  to {
+    opacity: 0;
+    transform: scale(2.8);
   }
 }
 .socials .icon {
