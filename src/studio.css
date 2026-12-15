@@ -1233,7 +1233,9 @@ dialog,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  /* Fade the group once so even overlapping photos stay behind the copy. */
+  z-index: -1;
+  opacity: 0.2;
 }
 .photo-trail img {
   position: absolute;
@@ -1347,8 +1349,7 @@ dialog,
   transform-origin: left;
   animation: fill-line 1s cubic-bezier(0.5, 0, 0.2, 1) both;
 }
-.signature span,
-.wordmark.arrived span {
+.signature span {
   display: block;
   animation: rise 0.76s calc(var(--i) * 0.048s) var(--spring) backwards;
 }
@@ -1373,8 +1374,15 @@ dialog,
 .wordmark {
   user-select: none;
 }
-.wordmark span {
-  transition: font-weight 0.28s ease-out;
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* Keep letters below the crop before the observer's first callback. */
+  .wordmark:not(.arrived) span {
+    transform: translate3d(0, 108%, 0);
+  }
+  .wordmark.arrived span {
+    transition: transform 0.84s cubic-bezier(0.18, 0.82, 0.22, 1)
+      calc(var(--i) * 36ms);
+  }
 }
 @keyframes fill-line {
   from {

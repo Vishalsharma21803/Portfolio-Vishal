@@ -18,7 +18,7 @@ npm run build
 npm start
 ```
 
-The tests use a separate .test-dist build and open a temporary local server. They use Chrome at /opt/google/chrome/chrome by default when available. On other systems, set CHROME_PATH to a Chrome executable or install Chromium with `npx playwright install chromium`. Performance sampling reports the browser's animation frame callbacks with simulated pointer motion over the hero, the intro photo trail, the scrolling project stack, the video and the koi pond. Results depend on the browser, hardware and screen.
+The tests use a separate .test-dist build and open a temporary local server. They use Chrome at /opt/google/chrome/chrome by default when available. On other systems, set CHROME_PATH to a Chrome executable or install Chromium with `npx playwright install chromium`. Performance sampling reports the browser's animation frame callbacks with simulated pointer motion over the hero, the intro photo trail, the scrolling project stack, the video, the koi pond and the footer name. Results depend on the browser, hardware and screen.
 
 The production server binds to 127.0.0.1 on port 4187 by default. Set PORT to change it. Use `npm run build` and restart the server after changes. To start a new temporary public preview while the server is running, run `cloudflared tunnel --url http://127.0.0.1:4187`. Each new Quick Tunnel has a different address.
 

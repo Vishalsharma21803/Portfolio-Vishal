@@ -126,36 +126,76 @@ if (opening) {
 
 const word = select(".wordmark");
 const letters = Array.from(word.children);
-const revealName = new IntersectionObserver(
-  ([entry]) => {
-    if (entry.isIntersecting) {
-      word.classList.add("arrived");
-      revealName.disconnect();
-    }
-  },
-  { threshold: 0.16 },
-);
+const revealName = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  revealName.disconnect();
+  word.classList.add("arrived");
+  // Let the entire stagger finish before responding to the pointer.
+  const entrance = word.getAnimations({ subtree: true });
+  Promise.allSettled(entrance.map((animation) => animation.finished)).then(
+    initWeights,
+  );
+});
 revealName.observe(word);
-function resetWeight() {
-  for (const letter of letters) letter.style.removeProperty("font-weight");
+
+function initWeights() {
+  const base = Number(getComputedStyle(word).fontWeight);
+  const weights = letters.map(() => base);
+  let bounds, centers, position, frame, last;
+  window.addEventListener("resize", () => {
+    bounds = null;
+  });
+  function paint(now) {
+    frame = null;
+    const dt = Math.max(0, Math.min(50, now - last));
+    last = now;
+    const amount = 1 - Math.exp(-dt / 72);
+    let moving = false;
+    letters.forEach((letter, i) => {
+      let target = base;
+      if (position != null) {
+        const distance = (centers[i] - position) * 4.6;
+        target = Math.round(220 + 650 * Math.exp(-distance * distance));
+      }
+      const delta = target - weights[i];
+      if (Math.abs(delta) < 0.5) weights[i] = target;
+      else {
+        weights[i] += delta * amount;
+        moving = true;
+      }
+      letter.style.fontWeight = Math.round(weights[i]);
+    });
+    if (moving) frame = requestAnimationFrame(paint);
+  }
+  function update(next) {
+    position = next;
+    if (frame == null) {
+      last = performance.now();
+      frame = requestAnimationFrame(paint);
+    }
+  }
+  word.addEventListener("pointermove", (event) => {
+    if (reduced.matches) return;
+    // Measure the resting letters once. Their changing widths must not move
+    // the hover targets or force layout reads between pointer events.
+    bounds ??= word.getBoundingClientRect();
+    if (!centers) {
+      centers = letters.map((letter) => {
+        const r = letter.getBoundingClientRect();
+        return (r.left + r.width / 2 - bounds.left) / bounds.width;
+      });
+    }
+    update((event.clientX - bounds.left) / bounds.width);
+  });
+  word.addEventListener("pointerleave", () => update(null));
+  word.addEventListener("pointercancel", () => update(null));
+  word.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "mouse") update(null);
+  });
+  reduced.addEventListener("change", () => {
+    cancelAnimationFrame(frame);
+    frame = null;
+    weights.fill(base);
+    letters.forEach((letter) => letter.style.removeProperty("font-weight"));
+  });
 }
-word.addEventListener("pointermove", (event) => {
-  if (reduced.matches) return;
-  const bounds = word.getBoundingClientRect();
-  const pos = (event.clientX - bounds.left) / bounds.width;
-  const centers = letters.map((el) => {
-    const box = el.getBoundingClientRect();
-    return (box.left + box.width / 2 - bounds.left) / bounds.width;
-  });
-  letters.forEach((el, i) => {
-    const distance = (centers[i] - pos) * 4.6;
-    el.style.fontWeight = Math.round(
-      220 + 650 * Math.exp(-distance * distance),
-    );
-  });
-});
-word.addEventListener("pointerleave", resetWeight);
-word.addEventListener("pointerup", (e) => {
-  if (e.pointerType !== "mouse") resetWeight();
-});
-reduced.addEventListener("change", resetWeight);

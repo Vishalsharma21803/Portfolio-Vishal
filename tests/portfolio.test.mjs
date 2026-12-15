@@ -407,9 +407,25 @@ test("number-free entrance and responsive variable-weight footer", async (t) => 
   const page = await visit(t);
   assert.doesNotMatch(await page.innerText(".opening"), /\d/);
   await page.waitForSelector(".opening", { state: "hidden" });
-  await page.locator(".wordmark").scrollIntoViewIfNeeded();
+  const word = page.locator(".wordmark");
+  // The settled word must never flash above the clip before entry.
+  assert.ok(
+    await word.evaluate((el) =>
+      Array.from(el.children).every(
+        (letter) =>
+          letter.getBoundingClientRect().top >=
+          el.getBoundingClientRect().bottom,
+      ),
+    ),
+  );
+  await word.scrollIntoViewIfNeeded();
   await page.waitForSelector(".wordmark.arrived");
-  await page.waitForTimeout(1100);
+  const transitions = await word.evaluate(async (el) => {
+    const active = el.getAnimations({ subtree: true });
+    await Promise.all(active.map((a) => a.finished));
+    return active.map((a) => a.transitionProperty);
+  });
+  assert.deepEqual(transitions, Array(6).fill("transform"));
   await page.locator(".wordmark span").nth(2).hover();
   await page.waitForTimeout(400);
   assert.ok(
@@ -424,6 +440,13 @@ test("number-free entrance and responsive variable-weight footer", async (t) => 
         w.scrollWidth <= w.clientWidth + 1
       );
     }),
+  );
+  await page.mouse.move(70, 80);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await word.scrollIntoViewIfNeeded();
+  assert.equal(
+    await word.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
   );
 });
 
@@ -501,6 +524,24 @@ test("a scoped photo trail fades at rest, clears on exit and respects reduced mo
   await page.mouse.move(150, 350);
   await page.mouse.move(940, 420, { steps: 12 });
   assert.ok((await count()) >= 3);
+  const background = await trail.evaluate((layer) => {
+    const style = getComputedStyle(layer);
+    const xs = Array.from(layer.children, (img) =>
+      parseFloat(img.style.left),
+    ).sort((a, b) => a - b);
+    return {
+      behind: Number(style.zIndex) < 0,
+      opacity: Number(style.opacity),
+      gap:
+        (xs.at(-1) - xs[0]) /
+        (xs.length - 1) /
+        layer.firstElementChild.offsetWidth,
+    };
+  });
+  assert.ok(
+    background.behind && background.opacity > 0 && background.opacity <= 0.25,
+  );
+  assert.ok(background.gap > 0.4 && background.gap < 0.55);
   await page.mouse.move(34, 24);
   assert.equal(await count(), 0);
   await page.mouse.move(470, 400);

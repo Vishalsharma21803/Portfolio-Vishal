@@ -256,27 +256,38 @@ function photoTrail(section, still) {
   still.addEventListener("change", prepare);
   fine.addEventListener("change", prepare);
   section.addEventListener("pointerleave", reset);
+  // Place the next photo just under half a photo-width away, even if a
+  // fast pointer crosses several gaps between browser events.
   section.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse" || still.matches || !fine.matches) return;
-    if (event.target.closest("a")) {
-      reset();
+    const bounds = section.getBoundingClientRect();
+    const x = event.clientX - bounds.left,
+      y = event.clientY - bounds.top;
+    if (!previous) {
+      stamp(x, y, 0);
+      previous = { x, y };
       return;
     }
-    const { clientX: x, clientY: y } = event;
-    const spacing = Math.min(132, Math.max(68, innerWidth * 0.078));
-    if (previous && Math.hypot(x - previous.x, y - previous.y) < spacing)
-      return;
-    const bounds = section.getBoundingClientRect();
+    const dx = x - previous.x,
+      dy = y - previous.y;
+    const distance = Math.hypot(dx, dy);
+    const spacing = layer.firstElementChild.offsetWidth * 0.48;
+    if (distance < spacing || !spacing) return;
+    const steps = Math.floor(distance / spacing);
+    const stepX = (dx * spacing) / distance;
+    const stepY = (dy * spacing) / distance;
+    for (let i = Math.max(1, steps - photos.length + 1); i <= steps; i++) {
+      stamp(previous.x + i * stepX, previous.y + i * stepY, stepX * 0.25);
+    }
+    previous = { x: previous.x + steps * stepX, y: previous.y + steps * stepY };
+  });
+  function stamp(x, y, drift) {
     const photo = layer.children[count % photos.length];
     const tilt = (count % 2 ? -1 : 1) * (4 + Math.random() * 9);
-    const drift = previous
-      ? Math.max(-48, Math.min(48, (x - previous.x) * 0.3))
-      : 0;
-    previous = { x, y };
     photo.getAnimations().forEach((animation) => animation.cancel());
     photo.style.zIndex = ++count;
-    photo.style.left = x - bounds.left + "px";
-    photo.style.top = y - bounds.top + "px";
+    photo.style.left = x + "px";
+    photo.style.top = y + "px";
     photo.animate(
       [
         {
@@ -302,5 +313,5 @@ function photoTrail(section, still) {
       ],
       { duration: 670 },
     );
-  });
+  }
 }
