@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pick a swimming companion</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--foreground, #222);
+        font: 14px var(--font-sans, system-ui);
+      }
+      #choices {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      button {
+        text-align: left;
+        cursor: pointer;
+        position: relative;
+        border: none;
+        color: inherit;
+        background: none;
+        font: inherit;
+        padding: 0;
+      }
+      .option {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        gap: 6px;
+        padding-bottom: 8px;
+      }
+      .pond {
+        width: 100%;
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1.75;
+        overflow: hidden;
+        border-radius: var(--radius, 14px);
+        background: var(--water);
+        background-image: radial-gradient(
+          circle at 45% 25%,
+          #ffffffa8,
+          transparent 60%
+        );
+      }
+      .pond:before {
+        content: "";
+        position: absolute;
+        width: 34%;
+        height: 6%;
+        background: #13222629;
+        filter: blur(5px);
+        border-radius: 50%;
+        bottom: 14%;
+      }
+      .option[aria-pressed="true"] .pond {
+        box-shadow: 0 0 0 2px var(--primary, #405297) inset;
+      }
+      .option strong {
+        font-size: 15px;
+        letter-spacing: -0.04em;
+      }
+      .option small {
+        color: var(--muted-foreground, #777);
+        font-size: 12px;
+        line-height: 1.38;
+        text-wrap: pretty;
+      }
+      .letter {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        font: 600 11px var(--font-mono, monospace);
+        background: #fff9;
+        color: #222b;
+        padding: 4px 7px;
+        border-radius: 7px;
+      }
+      .pond svg {
+        width: 76%;
+        animation: bob 3s ease-in-out infinite var(--delay);
+        overflow: visible;
+      }
+      svg * {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .tail {
+        transform-origin: right center;
+        animation: wag 1.6s ease-in-out infinite alternate;
+      }
+      .paddle {
+        animation: wag 0.75s ease-in-out infinite alternate;
+        transform-origin: right center;
+      }
+      .eye {
+        animation: blink 4.5s linear var(--delay) infinite;
+      }
+      @keyframes blink {
+        0%,
+        41%,
+        46%,
+        100% {
+          scale: 1;
+        }
+        43% {
+          scale: 1 0.1;
+        }
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          translate: 0 2%;
+          rotate: 1deg;
+        }
+        50% {
+          translate: 0 -3%;
+          rotate: -3deg;
+        }
+      }
+      @keyframes wag {
+        from {
+          rotate: -8deg;
+          scale: 1 0.87;
+        }
+        to {
+          rotate: 8deg;
+          scale: 0.94 1;
+        }
+      }
+      @keyframes puff {
+        40% {
+          scale: 1.17 1.4;
+        }
+        65% {
+          scale: 0.94 0.92;
+        }
+      }
+      @keyframes twirl {
+        50% {
+          translate: 0 -12%;
+        }
+        100% {
+          rotate: 360deg;
+        }
+      }
+      @keyframes wave {
+        25%,
+        75% {
+          rotate: -10deg;
+        }
+        50% {
+          rotate: 10deg;
+        }
+      }
+      @keyframes bank {
+        50% {
+          rotate: -13deg;
+          scale: 1 0.59;
+          translate: 0 8%;
+        }
+      }
+      @keyframes hop {
+        35% {
+          translate: 0 -16%;
+          rotate: -15deg;
+        }
+        70% {
+          translate: 0 8%;
+          rotate: 10deg;
+        }
+      }
+      @keyframes dash {
+        25% {
+          translate: -11% 0;
+        }
+        65% {
+          translate: 10% -6%;
+        }
+      }
+      .play .actor {
+        animation: var(--action) 0.76s ease-in-out;
+      }
+      .instructions {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+        margin: 12px 0 8px;
+      }
+      .instructions span {
+        font-size: 12px;
+        color: var(--muted-foreground, #777);
+      }
+      #sample {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: var(--secondary, #eee);
+        color: var(--secondary-foreground, #333);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      #tank {
+        height: 156px;
+        border-radius: var(--radius, 15px);
+        position: relative;
+        overflow: hidden;
+        cursor: crosshair;
+        background: radial-gradient(
+          ellipse at 24% -25%,
+          #28636a,
+          #103944 45%,
+          #0c2131 95%
+        );
+        isolation: isolate;
+      }
+      #tank:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-radial-gradient(
+          ellipse at 20% -120%,
+          transparent 0 28px,
+          #a0eaf716 29px 30px,
+          transparent 31px 46px
+        );
+        transform: rotate(12deg) scale(1.4);
+      }
+      #tank:after {
+        content: attr(data-state);
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        font: 11px var(--font-mono, monospace);
+        color: #d2eef1;
+      }
+      #pet,
+      #pellet,
+      #pop {
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        will-change: transform;
+      }
+      #pet {
+        width: 110px;
+        translate: -50% -50%;
+        transition: width 0.2s;
+      }
+      #pet.tiny {
+        width: 56px;
+      }
+      #pet svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+      #pellet {
+        width: 10px;
+        height: 10px;
+        translate: -50% -50%;
+        background: #ffb641;
+        border: 1.5px solid #fff4c9;
+        box-shadow: 0 0 11px #ffce69;
+        border-radius: 50%;
+      }
+      #pop {
+        color: #ffb098;
+        font-size: 20px;
+      }
+      @media (max-width: 560px) {
+        #choices {
+          grid-template-columns: 1fr 1fr;
+        }
+        .option strong {
+          font-size: 14px;
+        }
+        .letter {
+          font-size: 10px;
+          left: 6px;
+          top: 6px;
+        }
+        .instructions span {
+          max-width: 55%;
+        }
+        .option small {
+          font-size: 11.5px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="choices"></div>
+    <div class="instructions">
+      <span>Select a fish, then move or tap in the water to feed it.</span
+      ><button id="sample">Use cursor size</button>
+    </div>
+    <div id="tank" data-state="Ready to swim">
+      <div id="pet"></div>
+      <div id="pellet"></div>
+      <div id="pop"></div>
+    </div>
+    <script>
+      const eye = (x, y, s = 1) =>
+        `<g transform="translate(${x} ${y}) scale(${s})" stroke="none"><g class="eye"><ellipse rx="9.5" ry="11" fill="#fffcf2"/><ellipse cx="1.8" cy="-.2" rx="7.7" ry="9.6" fill="#17243c"/><circle cx="4" cy="-4.5" r="2.8" fill="#fff"/><circle cx="-.9" cy="3.6" r="1.4" fill="#8adff1"/></g></g>`;
+      const face = (x, y) =>
+        eye(x, y) +
+        `<ellipse cx="${x - 6}" cy="${y + 12}" rx="5.7" ry="2.6" fill="#ff7b73" stroke="none"/><path d="M${x + 9} ${y + 8}q3 6 7 0" stroke="#22223e" stroke-width="2.4" fill="none"/>`;
+      const data = [
+        [
+          "Pip",
+          "Honey puffer",
+          "Puffs up for food, hiccups bubbles, then shrinks back.",
+          "#ffe5a6",
+          "puff",
+          "pop!",
+          `
+<g stroke="#63322d" stroke-width="2.6"><path class="tail" fill="#ff892d" d="M56 48Q23 15 29 45Q20 76 56 55Z"/>
+<path fill="#ffb735" d="M46 51Q43 44 49 38L43 27 57 28 57 15 69 20 76 8 85 19 98 12 100 25 113 25 110 34Q130 47 114 69Q93 91 61 79Q46 73 46 51Z"/>
+<path d="M50 60Q74 49 117 61Q112 78 89 80Q59 84 50 60" fill="#fff3c6" stroke="none"/>
+<path d="M61 36l-1 -2m11 10 -1 -3m8 -12v-2m-25 19 1 1" stroke="#bb5c1b" stroke-width="4"/>
+<path class="paddle" fill="#ff8532" d="M77 56Q47 44 58 64Q65 71 77 56Z"/>
+${face(96, 42)}<path d="M84 24l5 -1" stroke="#fff7bf" stroke-width="4"/></g>`,
+        ],
+        [
+          "Lumi",
+          "Cobalt betta",
+          "Fans out its fins, circles the snack and does a spin.",
+          "#bedbff",
+          "twirl",
+          "✧",
+          `
+<g stroke="#22377c" stroke-width="2"><path class="tail" d="M82 46C37 37 49 2 6 17Q21 22 9 34Q1 48 21 55Q4 74 18 83Q48 88 79 56" fill="#455df2"/>
+<path d="M16 22Q27 39 66 47M17 46Q43 55 65 50M24 76Q46 73 66 51" stroke="#82ddff" stroke-width="3" fill="none"/>
+<path fill="#7b66ee" d="M72 42Q58 20 40 20Q74 8 108 34M66 55Q51 82 35 83Q83 94 113 57"/>
+<path d="M57 48C72 43 86 23 109 29Q130 32 135 49Q130 69 106 68C85 68 72 51 57 53Z" fill="#3167ff"/>
+<path d="M73 49Q115 71 133 49Q125 81 73 49" fill="#85e9fb" stroke="none"/>
+<path class="paddle" d="M98 49Q82 48 68 69Q94 67 98 49" fill="#52dbf8"/>
+<path d="M87 37l7 -3" stroke="#96f4ff" stroke-width="4"/>${face(112, 42)}</g>`,
+        ],
+        [
+          "Mochi",
+          "Mint axolotl",
+          "Waves tiny paws, wiggles its gills and snoozes on pauses.",
+          "#cdeedc",
+          "wave",
+          "♡",
+          `
+<g stroke="#224852" stroke-width="2.3"><path class="tail" fill="#75e1bf" d="M90 59C38 14 45 70 19 37Q7 74 64 75L97 70Z"/>
+<path d="M84 49Q55 72 31 60Q32 70 50 73L43 83Q48 90 59 75L89 74" fill="#bcffe1"/>
+<path class="paddle" d="M82 46Q52 50 54 37Q54 32 71 37Q56 23 63 19Q70 15 79 30Q76 12 84 13L92 31M115 29Q124 6 130 13Q134 18 126 31Q144 18 146 28Q145 33 132 38Q152 35 148 45Q144 51 126 48" fill="#ff8ea1"/>
+<path d="M72 48Q72 21 104 22Q133 23 134 49Q135 69 108 70Q73 73 72 48Z" fill="#b3ffdc"/>
+<path class="paddle" d="M80 64Q63 66 67 75Q70 81 84 72" fill="#a3efcd"/>
+${eye(91, 43, 0.74)}${eye(121, 43, 0.74)}<path d="M101 51q5 7 10 0" fill="none"/>
+<path d="M85 54h6m30 0h6" stroke="#ff8b89" stroke-width="4"/></g>`,
+        ],
+        [
+          "Nori",
+          "Midnight manta",
+          "Glides in wide arcs, banks on turns and flashes its stars.",
+          "#bde9ec",
+          "bank",
+          "✦",
+          `
+<path class="tail" d="M82 51C34 87 37 20 8 53" fill="none" stroke="#15223f" stroke-width="4"/>
+<path class="paddle" fill="#254875" stroke="#131f42" stroke-width="2.3" d="M65 48Q50 10 24 15Q48 -1 94 34Z"/>
+<path d="M41 54Q70 20 110 29Q132 33 138 47Q134 66 104 66Q75 63 41 54" fill="#182748" stroke="#12193b" stroke-width="2.4"/>
+<path d="M64 54Q124 57 136 46Q131 77 64 54" fill="#f9fcf6"/>
+<path class="paddle" d="M102 51Q90 81 28 84Q62 70 57 47" fill="#254875" stroke="#182748" stroke-width="2.6"/>
+<path d="M79 40h6m-3 -3v6m-19 20h6m-3 -3v6m12 -7h1m13 -22h1M61 45h1" stroke="#8bf0ed" stroke-width="2.6"/>
+${face(116, 42)}`,
+        ],
+        [
+          "Kiki",
+          "Coral fantail",
+          "Darts to a crumb, leaps for a second and leaves a heart.",
+          "#ffd6c9",
+          "hop",
+          "♥",
+          `
+<path class="tail" d="M65 47Q39 10 10 13Q30 23 22 34Q21 50 52 49Q8 56 12 83Q21 73 31 80Q51 84 65 50" fill="#ff6658" stroke="#842c3b" stroke-width="2.2"/>
+<path d="M27 26Q38 39 52 43M22 72Q32 62 53 55" stroke="#ffb874" stroke-width="3" fill="none"/>
+<path d="M72 35Q69 10 56 9Q91 7 105 32M73 58Q63 76 45 86Q81 85 92 66" stroke="#842c3b" stroke-width="2.2" fill="#ff9856"/>
+<path d="M50 49Q88 2 122 29Q140 45 128 59Q100 87 50 49Z" fill="#fff6df" stroke="#842c3b" stroke-width="2.4"/>
+<path d="M53 49Q61 38 77 30Q71 47 86 68Q70 64 53 49M91 24Q120 14 129 39Q113 33 110 43Q93 48 91 24" fill="#ff573a"/>
+<path class="paddle" d="M96 54Q82 49 70 73Q96 73 96 54" fill="#ff9272" stroke="#842c3b" stroke-width="2.2"/>${face(113, 43)}`,
+        ],
+        [
+          "Bit",
+          "Pixel guppy",
+          "Zips in short bursts, collects pellets and sparks a combo.",
+          "#e4d8fe",
+          "dash",
+          "+1",
+          `
+<g fill="#251843" shape-rendering="crispEdges"><g class="tail"><path d="M15 25h15v8h10v9h20v23H39v7H28v6H15z"/><path fill="#fe74ce" d="M21 32h5v8h9v8h12v10H35v7h-9v6h-5z"/></g>
+<path d="M46 34h12V22h21V12h20v9h12v8h12v9h10v26h-10v9h-18v9H71v-8H55V63h-9Z"/>
+<path fill="#9960ff" d="M53 41h12V29h19v-9h9v8h11v8h12v8h10v14H53Z"/>
+<path fill="#80fff1" d="M56 57h70v6h-11v5H99v7H76v-7H61Z"/><path fill="#ff90d3" d="M63 45h13v13H63zM79 37h9v8h-9zM24 46h7v9h-7z"/>
+<g class="eye"><path d="M99 36h15v17H99z"/><path fill="white" d="M106 38h5v5h-5z"/></g><path d="M115 53h5v5h-5zM120 58h8v4h-8z"/></g>`,
+        ],
+      ];
+      const choices = document.querySelector("#choices"),
+        tank = document.querySelector("#tank"),
+        pet = document.querySelector("#pet"),
+        pellet = document.querySelector("#pellet"),
+        pop = document.querySelector("#pop"),
+        sample = document.querySelector("#sample");
+      let active = 0,
+        px = 0,
+        py = 0,
+        x = 0,
+        y = 0,
+        facing = 1,
+        hungry = false,
+        done = 0,
+        count = 0;
+      const svg = (i) =>
+        '<svg viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><g class="actor">' +
+        data[i][6] +
+        "</g></svg>";
+      function react(el) {
+        el.classList.remove("play");
+        void el.offsetWidth;
+        el.classList.add("play");
+      }
+      function pick(i) {
+        active = i;
+        Array.from(choices.children).forEach((button, j) =>
+          button.setAttribute("aria-pressed", j === active),
+        );
+        pet.style.setProperty("--action", data[i][4]);
+        pet.innerHTML = svg(i);
+        react(pet);
+        count = 0;
+        x = tank.clientWidth * 0.27;
+        y = 76;
+        aim(tank.clientWidth * 0.72, 75);
+      }
+      data.forEach(([name, species, motion, color, action], i) => {
+        let el = document.createElement("button");
+        el.className = "option";
+        el.style.cssText =
+          "--water:" +
+          color +
+          ";--action:" +
+          action +
+          ";--delay:-" +
+          i * 0.39 +
+          "s";
+        el.innerHTML =
+          '<div class="pond"><span class="letter">' +
+          String.fromCharCode(65 + i) +
+          "</span>" +
+          svg(i) +
+          "</div><strong>" +
+          name +
+          " · " +
+          species +
+          "</strong><small>" +
+          motion +
+          "</small>";
+        el.onclick = () => {
+          pick(i);
+          react(el);
+        };
+        el.onpointerenter = () => react(el);
+        choices.append(el);
+      });
+      function aim(a, b) {
+        px = Math.max(15, Math.min(tank.clientWidth - 15, a));
+        py = Math.max(26, Math.min(127, b));
+        pellet.hidden = false;
+        hungry = true;
+        pellet.style.transform = "translate(" + px + "px," + py + "px)";
+        tank.dataset.state = data[active][0] + "  ·  chasing";
+      }
+      function target(e) {
+        const r = tank.getBoundingClientRect();
+        aim(e.clientX - r.left, e.clientY - r.top);
+      }
+      tank.onpointermove = target;
+      tank.onpointerdown = target;
+      sample.onclick = () => {
+        sample.innerText = pet.classList.toggle("tiny")
+          ? "Use large size"
+          : "Use cursor size";
+        aim(tank.clientWidth * 0.5, 80);
+      };
+      const still = matchMedia("(prefers-reduced-motion:reduce)");
+      let last = 0;
+      function tick(t) {
+        let dt = Math.min(0.05, (t - last) / 1000);
+        last = t;
+        if (hungry) {
+          const mouth = pet.offsetWidth * 0.28;
+          if (Math.abs(px - x) > mouth) facing = px > x ? 1 : -1;
+          const dx = px - facing * mouth - x,
+            dy = py - y;
+          const f = still.matches
+            ? 1
+            : 1 - Math.exp(-dt * [5, 4, 4.5, 3.7, 6.3, 8][active]);
+          x += dx * f;
+          y += dy * f;
+          if (Math.hypot(dx, dy) < 3 || still.matches) {
+            hungry = false;
+            done = t;
+            pellet.hidden = true;
+            react(pet);
+            count++;
+            tank.dataset.state = data[active][0] + "  ·  " + count + " snacks";
+            pop.textContent = data[active][5];
+            pop.style.left = px + "px";
+            pop.style.top = py + "px";
+            pop.animate(
+              [
+                { opacity: 1, transform: "translate(-10px,-12px)" },
+                { opacity: 0, transform: "translate(-8px,-47px)" },
+              ],
+              { duration: 850, fill: "forwards" },
+            );
+          }
+        }
+        const bob = still.matches ? 0 : Math.sin(t * 0.0035) * 3;
+        pet.style.transform =
+          "translate(" + x + "px," + (y + bob) + "px) scaleX(" + facing + ")";
+        requestAnimationFrame(tick);
+      }
+      pick(0);
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>
