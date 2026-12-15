@@ -7,6 +7,12 @@ function staticFiles(directory) {
   return sirv(fileURLToPath(new URL(directory, import.meta.url)), {
     etag: true,
     maxAge: 0,
+    setHeaders(res, pathname) {
+      if (pathname.endsWith(".vcf")) {
+        res.setHeader("Content-Type", "text/vcard; charset=utf-8");
+        res.setHeader("Content-Disposition", "attachment");
+      }
+    },
   });
 }
 const compress = compression();

@@ -9,6 +9,7 @@ import {
   siFirebase,
 } from "simple-icons";
 import "./studio.css";
+import "./printer.css";
 const stackIcons = [
   siReact,
   siTypescript,
@@ -105,6 +106,7 @@ export function initHome() {
   const header = get("header");
   const still = matchMedia("(prefers-reduced-motion:reduce)");
   photoTrail(get("#intro"), still);
+  contactPrinter(get(".contact-printer"), still);
   const media = matchMedia(
     "(min-width:960px) and (min-height:700px) and (max-aspect-ratio:2/1) and (prefers-reduced-motion:no-preference)",
   );
@@ -317,4 +319,47 @@ function photoTrail(section, still) {
       { duration: 670 },
     );
   }
+}
+
+// The feed stays the same height while the paper moves inside the slot.
+function contactPrinter(printer, still) {
+  const paper = printer.querySelector(".receipt");
+  const replay = printer.querySelector(".reprint");
+  let feed;
+  function print() {
+    observer.disconnect();
+    printer.classList.remove("waiting");
+    if (still.matches || feed?.playState === "running") return;
+    printer.classList.add("printing");
+    feed = paper.animate(
+      [
+        { transform: "translateY(-101%)" },
+        { transform: "translateY(-61%)", offset: 0.33 },
+        { transform: "translateY(-61%)", offset: 0.43 },
+        { transform: "translateY(-24%)", offset: 0.72 },
+        { transform: "translateY(-24%)", offset: 0.78 },
+        { transform: "translateY(0)" },
+      ],
+      { duration: 1250, easing: "ease-in-out" },
+    );
+    feed.onfinish = () => printer.classList.remove("printing");
+  }
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.intersectionRatio >= 0.3) print();
+    },
+    { threshold: 0.3 },
+  );
+  replay.hidden = still.matches;
+  if (!still.matches) {
+    printer.classList.add("waiting");
+    observer.observe(printer);
+  }
+  replay.addEventListener("click", print);
+  still.addEventListener("change", () => {
+    replay.hidden = still.matches;
+    observer.disconnect();
+    feed?.cancel();
+    printer.classList.remove("waiting", "printing");
+  });
 }

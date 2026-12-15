@@ -663,50 +663,6 @@ small {
   background: #b1fa83;
   box-shadow: 0 0 0 4px #b1fa8317;
 }
-.pond {
-  background:
-    radial-gradient(circle at 80% 20%, #ff9446, transparent 65%), #fb5420;
-  position: relative;
-  cursor: crosshair;
-  isolation: isolate;
-  overflow: hidden;
-}
-.pond:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(/grain.png);
-  opacity: 0.08;
-}
-.pond canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.pond span {
-  position: absolute;
-  bottom: 6%;
-  right: 6%;
-  border-radius: 30px;
-  background: #fff8e9;
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  letter-spacing: -0.04em;
-  font-weight: 600;
-  padding: 0.47em 0.6em 0.47em 1.1em;
-}
-.pond b {
-  background: var(--ink);
-  color: white;
-  border-radius: 50%;
-  width: 1.7em;
-  line-height: 1.7;
-}
-.pond:focus-visible {
-  outline-offset: -6px;
-}
 footer {
   border-radius: 26px 26px 0 0;
   padding-top: 5vw;
@@ -1061,10 +1017,6 @@ footer .line,
   }
   .invitation h2 {
     font-size: clamp(44px, 12vw, 70px);
-  }
-  .pond {
-    aspect-ratio: 1.25;
-    width: 100%;
   }
   .top {
     display: block;

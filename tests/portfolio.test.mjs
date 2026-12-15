@@ -2,6 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createServer } from "../server.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -104,7 +105,7 @@ test("portrait clip, keyboard playback and pause off screen", async (t) => {
   await page.locator(".film").press("Enter");
   assert.equal(await page.getAttribute(".film", "aria-pressed"), "false");
 });
-test("mobile navigation, services and koi feeding", async (t) => {
+test("mobile navigation, services and saving the contact with reduced motion", async (t) => {
   const page = await visit(t, {
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -123,11 +124,66 @@ test("mobile navigation, services and koi feeding", async (t) => {
   );
   await page.tap(".film");
   assert.equal(await page.locator("video").evaluate((v) => v.paused), true);
-  await page.tap(".pond");
-  assert.match(await page.innerText(".pond"), /Yum/);
+  const download = page.waitForEvent("download");
+  await page.tap(".save-contact");
+  const card = await download;
+  assert.equal(card.suggestedFilename(), "Vishal-Sharma.vcf");
+  const content = await readFile(await card.path(), "utf8");
+  assert.match(content, /^BEGIN:VCARD\r\nVERSION:3.0\r\n/);
+  assert.match(content, /FN:Vishal Sharma/);
+  assert.match(content, /END:VCARD\r\n$/);
+  const email = await page.innerText(".email a");
+  assert.ok(content.includes("EMAIL;TYPE=INTERNET:" + email));
+  assert.equal(
+    await page.getAttribute(".invitation a", "href"),
+    "mailto:" + email,
+  );
+  assert.ok((await page.innerText(".receipt")).includes(email));
+  assert.equal(await page.isVisible(".reprint"), false);
+  assert.equal(
+    await page
+      .locator(".receipt")
+      .evaluate((el) => getComputedStyle(el).transform),
+    "none",
+  );
   assert.equal(await page.isVisible(".companion"), false);
   assert.equal(await page.locator("footer img,#contact img").count(), 0);
 });
+test("the contact printer feeds once, replays on tap or keyboard and stops with reduced motion", async (t) => {
+  const page = await visit(t, {
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  });
+  const printer = page.locator(".contact-printer");
+  const idle = page.locator(".contact-printer:not(.printing):not(.waiting)");
+  assert.equal(await page.locator(".pond").count(), 0);
+  const card = await fetch(
+    url + (await page.getAttribute(".save-contact", "href")),
+  );
+  assert.match(card.headers.get("content-type"), /^text\/vcard/);
+  await printer.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await page.waitForSelector(".contact-printer.printing");
+  const during = await printer.boundingBox();
+  await idle.waitFor();
+  assert.equal((await printer.boundingBox()).height, during.height);
+  const box = await page.locator(".printer-body").boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 3);
+  await page.waitForSelector(".contact-printer.printing");
+  await idle.waitFor();
+  await page.locator(".reprint").press("Enter");
+  await page.waitForSelector(".contact-printer.printing");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForSelector(".reprint", { state: "hidden" });
+  assert.equal(
+    await page
+      .locator(".receipt")
+      .evaluate((el) => getComputedStyle(el).transform),
+    "none",
+  );
+});
+
 test("Boba eats a strawberry, clears the pointer and remembers the header setting", async (t) => {
   const page = await visit(t);
   await page.mouse.move(100, 100);
@@ -229,6 +285,11 @@ test("responsive layout and accessibility", async (t) => {
       const rect = (s) => document.querySelector(s).getBoundingClientRect();
       const overlap = (a, b) =>
         a.x < b.right && a.right > b.x && a.top < b.bottom && a.bottom > b.top;
+      if (overlap(rect(".paper-feed"), rect(".printer-controls")))
+        result.push("printer controls");
+      const paper = document.querySelector(".receipt");
+      if (paper.scrollWidth > paper.clientWidth + 1)
+        result.push("receipt clipping");
       if (overlap(rect(".intro"), rect(".socials")))
         result.push("social links");
       if (overlap(rect("h1"), rect(".intro"))) result.push("headline");
