@@ -59,7 +59,7 @@ test("production assets and privacy boundary", async () => {
   });
   assert.equal(clip.status, 206);
 });
-test("desktop navigation, download, dialogs, experience and clipboard", async (t) => {
+test("desktop navigation, download, intro links, and clipboard", async (t) => {
   const page = await visit(t, {
     permissions: ["clipboard-read", "clipboard-write"],
     reducedMotion: "reduce",
@@ -73,17 +73,16 @@ test("desktop navigation, download, dialogs, experience and clipboard", async (t
   await page.click(".intro a");
   assert.equal(new URL(page.url()).hash, "#work");
   assert.equal(await page.locator(".project").count(), 4);
-  for (const card of await page.locator(".project").all()) {
-    const title = await card.locator("h3").innerText();
-    await card.locator("button").click();
-    assert.equal(await page.locator("dialog:visible h2").innerText(), title);
-    await page.keyboard.press("Escape");
-    assert.equal(await page.locator("dialog").isVisible(), false);
-  }
-  for (const row of await page.locator("details").all()) {
-    const old = await row.evaluate((el) => el.open);
-    await row.locator("summary").click();
-    assert.equal(await row.evaluate((el) => el.open), !old);
+  assert.equal(await page.locator("#faq,[href='#faq']").count(), 0);
+  for (const link of await page.locator(".columns a").all()) {
+    const path = await link.getAttribute("href");
+    const res = await fetch(url + path);
+    assert.equal(res.status, 200);
+    assert.ok(
+      (await res.text()).includes(
+        "<h1>" + (await link.innerText()).split(" ↗")[0] + "</h1>",
+      ),
+    );
   }
   await page.click(".email button");
   assert.equal(
@@ -245,18 +244,13 @@ test("services with hover and keyboard, project index and résumé links", async
   assert.ok((await page.innerText(".local time")).length > 3);
   await page.click("#all");
   assert.equal(await page.locator(".index-row").count(), 7);
-  for (let i = 0; i < 7; i++) {
-    await page.locator(".index-row").nth(i).click();
-    assert.equal(await page.locator(".chapter").count(), 3);
-    await page.click("#back");
-  }
   await page.locator(".index-row").last().click();
-  await page.click("article .index-row");
-  assert.equal(
-    await page.innerText("#project-name"),
-    "Deployment Control Center",
-  );
-  await page.click(".close");
+  assert.equal(await page.innerText("h1"), "Electronics Store");
+  await page.click(".following");
+  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+  await page.click(".case-start a");
+  assert.equal(await page.locator("dialog[open] .index-row").count(), 7);
+  await page.keyboard.press("Escape");
   assert.equal(await page.isVisible("dialog"), false);
 });
 test("desktop project stack stays interactive in motion", async (t) => {
@@ -271,14 +265,16 @@ test("desktop project stack stays interactive in motion", async (t) => {
         behavior: "instant",
       }),
     );
-    await slide.locator("button").click();
-    assert.ok(await page.locator("dialog").isVisible());
-    await page.click("dialog .close");
+    const title = await slide.locator("h3").innerText();
+    await slide.locator(".case-link").click();
+    assert.equal(await page.innerText("h1"), title);
+    await page.goBack();
+    await page.waitForSelector(".project");
   }
 });
 test("keyboard users can return to an earlier pinned card", async (t) => {
   const page = await visit(t);
-  await page.locator(".project button").last().focus();
+  await page.locator(".project .case-link").last().focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
@@ -308,15 +304,14 @@ test("the project artwork opens the correct story on touch screens", async (t) =
   );
   const box = await cover.boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForSelector("dialog[open]");
-  assert.equal(await page.innerText("#project-name"), "Shopping Rewards");
-  assert.ok(
-    await page
-      .locator("dialog")
-      .evaluate((el) => el.clientWidth >= el.scrollWidth),
-  );
-  await page.tap(".close");
-  assert.equal(await page.isVisible("dialog"), false);
+  await page.waitForURL("**/works/shopping-rewards/");
+  assert.equal(await page.innerText("h1"), "Shopping Rewards");
+  await page.tap(".scenes button:last-child");
+  assert.match(await page.innerText(".example:visible .caption"), /Firebase/);
+  await page.tap(".menu");
+  await page.tap('nav a[href="/#about"]');
+  await page.waitForURL("**/#about");
+  assert.equal(new URL(page.url()).hash, "#about");
 });
 
 test("following the hero link keeps the first case study accessible in a tall desktop viewport", async (t) => {
@@ -329,6 +324,84 @@ test("following the hero link keeps the first case study accessible in a tall de
           (90 - innerWidth * 0.03),
       ) < 2,
   );
-  await page.click(".project button");
-  assert.equal(await page.innerText("dialog h2"), "Deployment Control Center");
+  await page.click(".project .case-link");
+  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+});
+test("case studies open directly, switch examples and fit phone, tablet and desktop screens", async (t) => {
+  const page = await visit(t, { reducedMotion: "reduce" });
+  await page.click("#all");
+  const links = await page
+    .locator(".index-row")
+    .evaluateAll((rows) => rows.map((r) => r.href));
+  for (const [i, link] of links.entries()) {
+    await page.goto(link);
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(
+      await page.locator(".following").evaluate((a) => a.href),
+      links[(i + 1) % links.length],
+    );
+    assert.equal(await page.locator(".opening").count(), 0);
+    assert.equal(
+      await page
+        .locator(".banner")
+        .first()
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
+      true,
+    );
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [640, 360],
+      [768, 1024],
+      [1024, 768],
+      [1440, 900],
+      [1920, 1080],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const btn of await page.locator(".scenes button").all()) {
+        await btn.evaluate((el) => el.click());
+        const issues = await page.evaluate(() => {
+          const targets = document.querySelectorAll(
+            "body, .case-study, .case-study h1,.chapter,.facts,.summary,.scenes,.example:not([hidden]) :is(.phone,.browser,.sample-row,.screen-content,.side),.next-grid,.wordmark",
+          );
+          return Array.from(targets)
+            .filter((el) => el.scrollWidth > el.clientWidth + 1)
+            .map((el) => el.className || el.tagName);
+        });
+        assert.deepEqual(issues, [], link + " at " + width + "px " + issues);
+      }
+    }
+    if (i === 0) {
+      const result = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      assert.deepEqual(
+        result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        [],
+      );
+    }
+  }
+});
+test("number-free entrance and responsive variable-weight footer", async (t) => {
+  const page = await visit(t);
+  assert.doesNotMatch(await page.innerText(".opening"), /\d/);
+  await page.waitForSelector(".opening", { state: "hidden" });
+  await page.locator(".wordmark").scrollIntoViewIfNeeded();
+  await page.waitForSelector(".wordmark.arrived");
+  await page.waitForTimeout(1100);
+  await page.locator(".wordmark span").nth(2).hover();
+  await page.waitForTimeout(400);
+  assert.ok(
+    await page.evaluate(() => {
+      const w = document.querySelector(".wordmark");
+      const weights = Array.from(w.children, (span) =>
+        Number(getComputedStyle(span).fontWeight),
+      );
+      return (
+        weights[2] > 700 &&
+        weights.at(-1) < 400 &&
+        w.scrollWidth <= w.clientWidth + 1
+      );
+    }),
+  );
 });

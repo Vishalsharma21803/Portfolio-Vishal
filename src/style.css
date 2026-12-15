@@ -200,7 +200,7 @@ nav a:hover:after,
 .cta:hover .icon {
   transform: translateY(3px);
 }
-h1 {
+.hero h1 {
   position: absolute;
   top: 16%;
   left: var(--edge);
@@ -208,29 +208,29 @@ h1 {
   height: min(29vw, 40%);
   will-change: transform;
 }
-h1 svg {
+.hero h1 svg {
   fill: currentColor;
   height: 100%;
   width: 100%;
   overflow: visible;
 }
-h1 path {
+.hero h1 path {
   transform-origin: center;
   animation: enter 0.85s var(--spring) backwards;
 }
-h1 path:nth-child(2) {
+.hero h1 path:nth-child(2) {
   animation-delay: 50ms;
 }
-h1 path:nth-child(3) {
+.hero h1 path:nth-child(3) {
   animation-delay: 100ms;
 }
-h1 path:nth-child(4) {
+.hero h1 path:nth-child(4) {
   animation-delay: 150ms;
 }
-h1 path:nth-child(5) {
+.hero h1 path:nth-child(5) {
   animation-delay: 200ms;
 }
-h1 path:nth-child(6) {
+.hero h1 path:nth-child(6) {
   animation-delay: 250ms;
 }
 @keyframes enter {
@@ -427,7 +427,7 @@ dialog .close {
   .portrait {
     height: 60vw;
   }
-  h1 {
+  .hero h1 {
     height: 34vw;
   }
   .intro p {
@@ -506,7 +506,7 @@ dialog .close {
     max-height: 1050px;
     --floor: clamp(28px, 5svh, 70px);
   }
-  h1 {
+  .hero h1 {
     top: max(95px, 12%);
     height: min(43vw, 27%);
   }

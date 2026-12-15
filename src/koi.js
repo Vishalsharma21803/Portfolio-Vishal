@@ -317,4 +317,4 @@ function pond() {
     if (still.matches) draw(0, true);
   };
 }
-pond();
+if (document.querySelector(".pond")) pond();

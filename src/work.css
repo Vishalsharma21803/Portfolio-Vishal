@@ -82,7 +82,7 @@
   position: static;
   white-space: nowrap;
 }
-.project button {
+.project .case-link {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -477,20 +477,7 @@ article h2 {
   text-wrap: balance;
   outline: none;
 }
-article .tags {
-  margin: 18px 0 34px;
-}
-article .cover {
-  width: 100%;
-  aspect-ratio: 1.24;
-  margin-bottom: 10px;
-}
-article .cover + small {
-  display: block;
-  margin-bottom: 36px;
-}
-.index-row,
-.chapter {
+.index-row {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -515,20 +502,7 @@ article .cover + small {
   flex-shrink: 0;
   width: 0.95em;
 }
-.chapter {
-  align-items: start;
-}
-.chapter h3 {
-  font-size: 24px;
-  flex: 0 0 28%;
-}
 @media (max-width: 600px) {
-  .chapter {
-    display: block;
-  }
-  .chapter h3 {
-    margin-bottom: 14px;
-  }
   .index-row {
     gap: 10px;
   }

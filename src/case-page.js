@@ -1,0 +1,295 @@
+import { work, pathFor } from "./projects.js";
+
+const notes = {
+  deploy: {
+    intro: "A shared view of releases across Azure DevOps, Linode and AWS.",
+    brief:
+      "Is the build still running, or did the service fail to start? Answering that meant checking three platforms and matching up their logs by hand.",
+    alt: "A deployment chart and service logs on a laptop by a studio window",
+    color: "#184bec",
+    paper: "#d5e6ff",
+    brand: "Control Center",
+    views: [
+      [
+        "Release status",
+        "Deployments",
+        "Projects",
+        "The overview surfaces each service’s latest build. A webhook sends the change to the server and an open WebSocket carries it to the browser.",
+        ["stores-api|Ready", "web-client|Ready", "auth-service|Building"],
+      ],
+      [
+        "Service logs",
+        "Build activity",
+        "Pipeline",
+        "A deployment can succeed while a container still has trouble starting. Opening the logs for that service puts both parts of the release in reach.",
+        ["Checkout|09:34:08", "Build image|09:35:02", "Start service|09:36:19"],
+      ],
+    ],
+    foot: "One place to follow a rollout",
+  },
+  rewards: {
+    intro:
+      "A store catalog the team could grow without waiting for a mobile release.",
+    brief:
+      "Every new retailer required an app update. Each had its own product links, prices and imagery. How could the team manage those differences on their own?",
+    alt: "A rewards balance on a mobile phone beside a silver running shoe",
+    color: "#b42216",
+    paper: "#f4dddb",
+    brand: "Rewards",
+    views: [
+      [
+        "Add a store",
+        "Store settings",
+        "Store portal",
+        "The team can configure where a product page starts and which parts contain the title, price and image. The app reads these rules from the stores API.",
+        [
+          "Product page|/products/",
+          "Price selector|.price",
+          "Visibility|Published",
+        ],
+      ],
+      [
+        "Confirm an entry",
+        "Prize draw",
+        "My rewards",
+        "The app once showed success while a draw entry was still in flight. Now the interface waits for Firebase to confirm the entry before it celebrates.",
+        ["Points earned|+250", "Draw entry|Confirmed", "New balance|2,450 pts"],
+      ],
+    ],
+    foot: "Twenty-one more stores",
+  },
+  cook: {
+    intro: "A recipe collection that remembers what you want to cook again.",
+    brief:
+      "I kept losing good recipes in a trail of open tabs. I wanted a place where the next dinner idea and last week’s favorite were equally easy to find.",
+    alt: "A CookEasy pasta recipe on a tablet in a sunlit kitchen",
+    color: "#8f2714",
+    paper: "#f4e5bc",
+    brand: "CookEasy",
+    views: [
+      [
+        "Discover",
+        "Rigatoni alla vodka",
+        "Recipe book",
+        "Search and filters narrow down the catalog. Each recipe brings the photo, ingredients and steps together, with comments for the next cook.",
+        ["Prep time|10 min", "Cook time|15 min", "Servings|2"],
+      ],
+      [
+        "Save a favorite",
+        "My cookbook",
+        "Saved recipes",
+        "A saved recipe links the cook to the original dish. They can return to it from their own collection while the author keeps control of edits.",
+        ["Rigatoni|25 min", "Lemon spaghetti|20 min", "Pesto gnocchi|30 min"],
+      ],
+    ],
+    foot: "A cookbook people can add to",
+  },
+  records: {
+    intro:
+      "A deadline-first workspace for an accounting team with thousands of records.",
+    brief:
+      "A spreadsheet could hold the records, but it took effort to see which deadline was closest, what was missing and who could make a change.",
+    alt: "A laptop showing a filing overview on a desk with green folders",
+    color: "#155248",
+    paper: "#d7e7d6",
+    brand: "Records",
+    views: [
+      [
+        "Set priorities",
+        "Upcoming deadlines",
+        "Work queue",
+        "Deadline-based priority surfaces the most time-sensitive records. A staff member can check what needs attention before opening the full record.",
+        ["Record 028|Today", "Record 031|Tomorrow", "Record 039|Friday"],
+      ],
+      [
+        "Track progress",
+        "Filing history",
+        "Record 028",
+        "The team can distinguish documents received from work filed. Role-based permissions determine who can update the record.",
+        ["Requested|Monday", "Received|Tuesday", "Filed|Today"],
+      ],
+    ],
+    foot: "A clearer queue for 12+ staff",
+  },
+  cloud: {
+    intro: "A production rollout for four connected services on Linode.",
+    brief:
+      "The sales platform was ready to go live. My part was getting the team’s web app, API, AI service and database running together on one host.",
+    alt: "An aisle of server racks illuminated by violet light",
+    color: "#5538a6",
+    paper: "#dfdaf5",
+    brand: "Infrastructure",
+    number: "4",
+    unit: "containers in production",
+    views: [
+      [
+        "Services",
+        "Service health",
+        "Production",
+        "Nginx routes traffic to the application. Docker Compose defines how the web app, API and AI service run alongside PostgreSQL.",
+        ["Web client|Online", "API + AI|Online", "PostgreSQL|Online"],
+      ],
+      [
+        "Pipeline",
+        "Release pipeline",
+        "Build steps",
+        "Azure Pipelines builds the images and publishes them to the registry. I fixed a timeout in the download step and checked the live rollout.",
+        ["Merge|Complete", "Publish images|Complete", "Deploy|Complete"],
+      ],
+    ],
+    foot: "A repeatable release process",
+  },
+  campus: {
+    intro:
+      "A single place to find and read documentation for a college community platform.",
+    brief:
+      "The answers were already there, scattered across Markdown files. Finding the right file and knowing where to go next were the hard parts.",
+    alt: "A documentation site on a laptop looking out over a campus",
+    color: "#2655a3",
+    paper: "#d7e6f5",
+    brand: "Campus Docs",
+    number: "01",
+    unit: "documentation hub",
+    views: [
+      [
+        "Browse topics",
+        "Getting started",
+        "Contents",
+        "The sidebar organizes related pages. Readers can see the structure of the documentation without opening each file in turn.",
+        ["Introduction|01", "College events|02", "Participation|03"],
+      ],
+      [
+        "Read in order",
+        "College events",
+        "Guide",
+        "Headings make a long page easier to scan. Previous and next links let readers follow a guide without going back to the sidebar.",
+        ["Previous|Introduction", "Reading|Events", "Next|Participation"],
+      ],
+    ],
+    foot: "Two ways to find an answer",
+  },
+  store: {
+    intro:
+      "An electronics storefront and a shared catalog for the people running it.",
+    brief:
+      "Shoppers needed to narrow a large catalog down to a few relevant products. The people managing the shop needed to keep that same catalog up to date.",
+    alt: "Studio photograph of silver over-ear headphones",
+    color: "#293674",
+    paper: "#e3e2f9",
+    brand: "Electronics",
+    number: "500+",
+    unit: "products managed",
+    views: [
+      [
+        "Shop",
+        "Studio headphones",
+        "Audio",
+        "Category filters narrow the selection before a shopper opens a product. The React storefront reads its catalog from the store API.",
+        ["Category|Audio", "Finish|Silver", "Availability|In stock"],
+      ],
+      [
+        "Manage",
+        "Inventory",
+        "Store admin",
+        "The admin view combines product management and sales tracking. Both interfaces use the same catalog, so edits reach the storefront.",
+        ["Headphones|18 units", "Speakers|24 units", "Earbuds|12 units"],
+      ],
+    ],
+    foot: "One catalog, two perspectives",
+  },
+};
+const pad = (n) => String(n).padStart(2, "0");
+const hero = (p) => "/feature-" + p.scene + ".webp";
+
+function screen(d, v, i, phone) {
+  const [, heading, group, , items] = v;
+  const photos = { rewards: "shoe", cook: "pasta", store: "feature-store" };
+  const visual = photos[d.scene];
+  const bars = [
+    36, 62, 48, 74, 30, 48, 60, 51, 75, 90, 65, 40, 63, 88, 94, 78, 88, 68, 91,
+    100,
+  ];
+  const graph = visual
+    ? `<img loading="lazy" class="sample-image" src="/${visual}.webp" alt="">`
+    : d.scene === "campus"
+      ? `<div class="sample-book"><svg viewBox="0 0 120 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 42h96M21 42V20l39-16 39 16v22M21 20h78M57 13h6M32 26v12m11-12v12m11-12v12m11-12v12m11-12v12m11-12v12"/></svg></div>`
+      : d.scene === "records"
+        ? `<div class="sample-ring"></div>`
+        : `<div class="sample-graph">${bars.map((h) => `<i style="height:${h}%"></i>`).join("")}</div>`;
+  return `<div class="${phone ? "phone" : "browser"}">
+ <div class="bezel">${phone ? "<i></i>" : "<i></i><i></i><i></i>"}</div>
+ <div class="product">
+ <div class="side"><strong>✳ ${d.brand}</strong><span>${group}</span><span>${d.views[1 - i][2]}</span></div>
+ <div class="screen-content"><small>${group}</small><strong>${heading}</strong>${graph}
+ ${items
+   .map((row) => {
+     const [name, value] = row.split("|");
+     return `<div class="sample-row"><span>${name}</span><b>${value}</b></div>`;
+   })
+   .join("")}
+ </div></div></div>`;
+}
+
+function story(p) {
+  const index = work.indexOf(p),
+    next = work[(index + 1) % work.length];
+  const d = { ...p, ...notes[p.scene] };
+  const [role, company] = d.role.split(" · ");
+  const facts = [
+    ["Project", d.category],
+    ["My role", role],
+    ["Team", company],
+    ["Year", d.year],
+  ];
+  return `<main id="study" class="case-study study-${p.scene}" style="--theme:${d.color};--tint:${d.paper}">
+ <section class="case-start">
+ <div class="line"><a class="under" href="/#all">← All projects</a><span>${pad(index + 1)} / ${pad(work.length)}</span></div>
+ <h1>${p.title}</h1>
+ <div class="summary"><p>${d.intro}</p><small>${d.category}<br>${d.year}</small></div>
+ <img fetchpriority="high" class="banner" src="${hero(p)}" alt="${d.alt}">
+ <dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+ </section>
+ <section class="chapter reveal"><h2>The brief</h2><p>${d.brief}</p></section>
+ <section class="chapter reveal"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${d.tech.map((t) => `<span>${t}</span>`).join("")}</div></div></section>
+ <section class="showcase">
+ <div class="lead reveal"><h2>Inside the project</h2><p>Explore two parts of the workflow. These are concept views with sample data.</p></div>
+ <div class="scenes" role="group" aria-label="Choose a workflow">
+ ${d.views.map(([label], i) => `<button aria-pressed="${!i}" aria-controls="example-${i}">${label}</button>`).join("")}
+ </div>
+ <div aria-live="polite">${d.views
+   .map(
+     (v, i) => `<div class="example" id="example-${i}" ${i ? "hidden" : ""}>
+ <div class="devices" aria-hidden="true">${screen(d, v, i, false)}${screen(d, v, i, true)}</div>
+ <div class="caption"><small>${pad(i + 1)} / 02</small><p>${v[3]}</p></div></div>`,
+   )
+   .join("")}</div>
+ </section>
+ <section class="outcome reveal"><div><strong>${d.number}</strong><small>${d.unit}</small></div><div><h2>${d.foot}</h2><p>${d.result}</p></div></section>
+ <a class="following" href="${pathFor(next)}"><div class="line">Next project <span>${pad(work.indexOf(next) + 1)} / ${pad(work.length)}</span></div>
+ <div class="next-grid"><div><h2>${next.title} <svg class="icon"><use href="#diagonal"/></svg></h2><small>${next.category} · ${next.year}</small></div>
+ <img class="banner" src="${hero(next)}" loading="lazy" alt=""></div></a>
+ </main>`;
+}
+export function casePage(template, p) {
+  // Preserve the built entry points, navigation, icon definitions and footer.
+  return template
+    .replace(/<title>.*?<\/title>/, `<title>${p.title} — Vishal Sharma</title>`)
+    .replace(
+      /name="description"\s+content="[^"]+"/,
+      `name="description" content="${notes[p.scene].intro}"`,
+    )
+    .replace("/portrait-v3.webp", hero(p))
+    .replace(/<div class="opening"[\s\S]*?(?=<svg class="defs")/, "")
+    .replace("<header>", '<header class="compact">')
+    .replace(/<dialog[\s\S]*?<\/dialog>/, "")
+    .replace(
+      /href="#(work|services|about|experience|process|home|contact)"/g,
+      'href="/#$1"',
+    )
+    .replace(
+      'class="skip" href="/#work">Skip to work',
+      'class="skip" href="#study">Skip to case study',
+    )
+    .replace('href="/#home">Back to top', 'href="#study">Back to top')
+    .replace(/<main>[\s\S]*?<\/main>/, story(p));
+}

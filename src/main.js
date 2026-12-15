@@ -1,7 +1,22 @@
 import "./koi.js";
-import "./work.js";
-import "./interactions.js";
+import { initWork } from "./work.js";
+import { initHome } from "./interactions.js";
+import "./case.css";
 const select = (query) => document.querySelector(query);
+if (document.querySelector(".hero")) {
+  initWork();
+  initHome();
+} else {
+  const tabs = document.querySelectorAll(".scenes button");
+  const screens = document.querySelectorAll(".example");
+  tabs.forEach(
+    (tab, i) =>
+      (tab.onclick = () => {
+        tabs.forEach((t, n) => t.setAttribute("aria-pressed", i === n));
+        screens.forEach((panel, n) => (panel.hidden = i !== n));
+      }),
+  );
+}
 const menu = select(".menu");
 function setMenu(open) {
   select("nav").classList.toggle("open", open);
@@ -55,36 +70,87 @@ document.querySelectorAll(".reveal").forEach((node) => {
   reveal.observe(node);
 });
 
-const hero = select(".hero"),
-  portrait = select(".portrait"),
-  title = select("h1");
-let x = 0,
-  target = 0,
-  frame;
-function renderHero() {
-  frame = null;
-  if (reduced.matches) {
-    portrait.style.transform = title.style.transform = "";
-    return;
+if (select(".hero")) initHero();
+function initHero() {
+  const hero = select(".hero"),
+    portrait = select(".portrait"),
+    title = select("h1");
+  let x = 0,
+    target = 0,
+    frame;
+  function renderHero() {
+    frame = null;
+    if (reduced.matches) {
+      portrait.style.transform = title.style.transform = "";
+      return;
+    }
+    const scroll = Math.min(scrollY, innerHeight * 1.3);
+    x += (target - x) * 0.085;
+    portrait.style.transform = `translate3d(${x}px,${scroll * 0.06}px,0)`;
+    title.style.transform = `translate3d(${-x * 0.55}px,${scroll * 0.23}px,0)`;
+    if (Math.abs(target - x) > 0.05) update();
   }
-  const scroll = Math.min(scrollY, innerHeight * 1.3);
-  x += (target - x) * 0.085;
-  portrait.style.transform = `translate3d(${x}px,${scroll * 0.06}px,0)`;
-  title.style.transform = `translate3d(${-x * 0.55}px,${scroll * 0.23}px,0)`;
-  if (Math.abs(target - x) > 0.05) update();
-}
-function update() {
-  frame ??= requestAnimationFrame(renderHero);
-}
-hero.onpointermove = (e) => {
-  if (e.pointerType !== "mouse" || innerWidth < 761) return;
-  target = (e.clientX / innerWidth - 0.5) * 24;
+  function update() {
+    frame ??= requestAnimationFrame(renderHero);
+  }
+  hero.onpointermove = (e) => {
+    if (e.pointerType !== "mouse" || innerWidth < 761) return;
+    target = (e.clientX / innerWidth - 0.5) * 24;
+    update();
+  };
+  hero.onpointerleave = () => {
+    target = 0;
+    update();
+  };
+  addEventListener("scroll", update, { passive: true });
+  reduced.addEventListener("change", update);
   update();
-};
-hero.onpointerleave = () => {
-  target = 0;
-  update();
-};
-addEventListener("scroll", update, { passive: true });
-reduced.addEventListener("change", update);
-update();
+}
+const opening = select(".opening");
+if (opening) {
+  const clear = () => opening.remove();
+  if (location.hash || reduced.matches) clear();
+  else {
+    opening.addEventListener("animationend", (event) => {
+      if (event.animationName === "curtain") opening.hidden = true;
+    });
+    for (const event of ["pointerdown", "keydown", "wheel", "touchstart"])
+      addEventListener(event, clear, { once: true, passive: true });
+  }
+}
+
+const word = select(".wordmark");
+const letters = Array.from(word.children);
+const revealName = new IntersectionObserver(
+  ([entry]) => {
+    if (entry.isIntersecting) {
+      word.classList.add("arrived");
+      revealName.disconnect();
+    }
+  },
+  { threshold: 0.16 },
+);
+revealName.observe(word);
+function resetWeight() {
+  for (const letter of letters) letter.style.removeProperty("font-weight");
+}
+word.addEventListener("pointermove", (event) => {
+  if (reduced.matches) return;
+  const bounds = word.getBoundingClientRect();
+  const pos = (event.clientX - bounds.left) / bounds.width;
+  const centers = letters.map((el) => {
+    const box = el.getBoundingClientRect();
+    return (box.left + box.width / 2 - bounds.left) / bounds.width;
+  });
+  letters.forEach((el, i) => {
+    const distance = (centers[i] - pos) * 4.6;
+    el.style.fontWeight = Math.round(
+      220 + 650 * Math.exp(-distance * distance),
+    );
+  });
+});
+word.addEventListener("pointerleave", resetWeight);
+word.addEventListener("pointerup", (e) => {
+  if (e.pointerType !== "mouse") resetWeight();
+});
+reduced.addEventListener("change", resetWeight);

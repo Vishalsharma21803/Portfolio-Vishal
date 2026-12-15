@@ -23,6 +23,15 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
+    <div class="opening" aria-hidden="true">
+      <div class="opening-top">
+        <span>Vishal Sharma</span><span>Software Engineer</span>
+      </div>
+      <div class="signature">
+        <span>V</span><span>i</span><span>s</span><span>h</span><span>a</span
+        ><span>l</span>
+      </div>
+    </div>
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="diagonal" viewBox="0 0 24 24">
         <path d="M5 19 19 5M5 5h14v14" />
@@ -228,26 +237,47 @@
         <div class="tools" aria-label="Technologies"></div>
         <div class="columns reveal">
           <div>
-            <h3>What I do</h3>
+            <svg viewBox="0 0 64 52" aria-hidden="true">
+              <rect x="3" y="5" width="54" height="38" rx="5" />
+              <path d="M3 15h54M10 10h1m5 0h1M12 24h14m-14 7h9" />
+              <path class="accent" d="M33 24l24 10-10 3-4 10z" />
+            </svg>
+            <h3>On the screen</h3>
             <p>
-              I’m Vishal Sharma, a software engineer at Sifars in India. I work
-              across React, Node.js and cloud infrastructure.
+              Adding a retailer used to mean shipping a new app. I built a form
+              so the team could add 21 stores themselves.
             </p>
-            <a class="under" href="#about">About me ↘</a>
+            <a class="under" href="/works/shopping-rewards/"
+              >Shopping Rewards ↗</a
+            >
           </div>
           <div>
-            <h3>Who I work with</h3>
+            <svg viewBox="0 0 64 52" aria-hidden="true">
+              <ellipse cx="28" cy="10" rx="22" ry="7" />
+              <path d="M6 10v30c0 9 44 9 44 0V10M6 25c0 9 44 9 44 0" />
+              <path class="accent" d="M43 22h15v23l-7.5-5-7.5 5z" />
+            </svg>
+            <h3>Behind a click</h3>
             <p>
-              Product teams adding features to live apps, and people who spend
-              too much of their day jumping between spreadsheets and dashboards.
+              Tap the bookmark on a recipe and it’s yours to find again. I built
+              the API and data model that keep each cook’s favorites together.
             </p>
+            <a class="under" href="/works/cookeasy/">CookEasy ↗</a>
           </div>
           <div>
-            <h3>What you get</h3>
+            <svg viewBox="0 0 64 52" aria-hidden="true">
+              <path d="M3 26h13l8-18 12 36 8-18h10" />
+              <circle class="accent" cx="54" cy="26" r="7" />
+            </svg>
+            <h3>After a release</h3>
             <p>
-              A working product, from the first prototype to production. I build
-              the interface, connect the data and set up the release pipeline.
+              When a build stalls, the first question is where. I put live
+              pipeline updates and container logs in one place for the team at
+              Sifars.
             </p>
+            <a class="under" href="/works/deployment-control-center/"
+              >Deployment Control Center ↗</a
+            >
           </div>
         </div>
       </section>
@@ -479,68 +509,6 @@
           </div>
         </div>
       </section>
-      <section class="band faq reveal" id="faq">
-        <div>
-          <h2>Questions,<br />answered</h2>
-          <div class="note">
-            <svg class="icon"><use href="#mail" /></svg>
-            <div>
-              Have a different question?<br /><a
-                href="mailto:vishal2003ggg@gmail.com"
-                class="under"
-                >Write to me ↗</a
-              >
-            </div>
-          </div>
-        </div>
-        <div class="questions">
-          <details name="faq" open>
-            <summary>What kind of work are you open to?</summary>
-            <p>
-              I’m interested in full-stack and backend roles, especially on
-              teams building products, developer tools and internal platforms.
-            </p>
-          </details>
-          <details name="faq">
-            <summary>Can you join an existing codebase?</summary>
-            <p>
-              Yes. At Macbease I helped migrate an existing site to React. At
-              Sifars I’ve worked on live apps where changes need to keep older
-              clients working.
-            </p>
-          </details>
-          <details name="faq">
-            <summary>Which technologies do you use most?</summary>
-            <p>
-              Usually TypeScript with React and Node.js. I work with PostgreSQL
-              and MongoDB for storage and use Firebase Cloud Functions for
-              serverless features.
-            </p>
-          </details>
-          <details name="faq">
-            <summary>Do you handle deployment too?</summary>
-            <p>
-              Yes. I’ve deployed a four-container platform on Linode using
-              Docker Compose and Nginx, with releases automated through Azure
-              Pipelines.
-            </p>
-          </details>
-          <details name="faq">
-            <summary>Where are you based?</summary>
-            <p>
-              I’m based in India, on India Standard Time (UTC+5:30). I’ve worked
-              remotely with a distributed team at Macbease.
-            </p>
-          </details>
-          <details name="faq">
-            <summary>What should I include in an email?</summary>
-            <p>
-              A little about your team, the problem you’re working on and the
-              role you have in mind is enough to start.
-            </p>
-          </details>
-        </div>
-      </section>
       <section id="contact" class="band">
         <div class="closing reveal">
           <div class="invitation dark">
@@ -579,7 +547,7 @@
           <div>
             <h3>Working together</h3>
             <a href="#services">Services</a><a href="#process">Process</a
-            ><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+            ><a href="#contact">Contact</a>
           </div>
           <div>
             <h3>Elsewhere</h3>
