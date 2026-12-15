@@ -5,3 +5,4 @@ Images/
 !public/*.pdf
 *.log
 portfolio-site.zip
+.test-dist/

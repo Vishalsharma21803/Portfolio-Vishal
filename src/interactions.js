@@ -114,3 +114,30 @@ function updateTime() {
 }
 updateTime();
 setInterval(updateTime, 10000);
+
+// When keyboard users tab backwards through a pinned stack, reveal the focused card.
+document.querySelector(".projects").addEventListener("focusin", (event) => {
+  if (!wide.matches || still.matches || !event.target.matches(":focus-visible"))
+    return;
+  const slide = event.target.closest(".slide");
+  if (!slide) return;
+  const { top, bottom } = slide.getBoundingClientRect();
+  if (
+    bottom <= innerHeight &&
+    (!slide.nextElementSibling ||
+      slide.nextElementSibling.getBoundingClientRect().top >= bottom)
+  )
+    return;
+  const stack = slide.parentElement;
+  const offset = Array.from(stack.children)
+    .slice(0, Array.from(stack.children).indexOf(slide))
+    .reduce(
+      (s, el) =>
+        s + el.offsetHeight + parseFloat(getComputedStyle(el).marginTop),
+      0,
+    );
+  window.scrollTo({
+    top: scrollY + stack.getBoundingClientRect().top + offset - 92,
+    behavior: "instant",
+  });
+});

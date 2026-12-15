@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "../server.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
-const server = createServer();
+const server = createServer("./.test-dist");
 let url, browser;
 before(async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -192,5 +192,76 @@ test("responsive layout and accessibility", async (t) => {
   assert.deepEqual(
     violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
     [],
+  );
+});
+
+test("toolkit controls, floating navigation and résumé preview", async (t) => {
+  const page = await visit(t, {
+    reducedMotion: "reduce",
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await page.locator("#toolkit").scrollIntoViewIfNeeded();
+  for (const [name, tech] of [
+    ["Backend", "PostgreSQL"],
+    ["Cloud & DevOps", "Docker"],
+    ["Frontend", "React"],
+  ]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await button.tap();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    assert.ok((await page.locator(".tool-list").innerText()).includes(tech));
+  }
+  await page.tap('.dock [href="#work"]');
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.querySelector("#work-heading").getBoundingClientRect().top >
+        document.querySelector(".dock").getBoundingClientRect().bottom,
+    ),
+  );
+  await page.tap('.dock [href="#experience"]');
+  await page.tap("details:nth-child(2) summary");
+  assert.equal(await page.locator("details[open]").count(), 1);
+  assert.equal(
+    await page.locator(".stub a:last-child").getAttribute("href"),
+    "/Vishal-Sharma-Resume.pdf",
+  );
+  assert.ok((await page.locator(".local time").innerText()).length > 3);
+});
+test("desktop project stack stays interactive in motion", async (t) => {
+  const page = await visit(t);
+  await page
+    .locator("#work")
+    .evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+  for (const slide of await page.locator(".slide").all()) {
+    await slide.evaluate((el) =>
+      window.scrollTo({
+        top: window.scrollY + el.getBoundingClientRect().top - 92,
+        behavior: "instant",
+      }),
+    );
+    await slide.locator("button").click();
+    assert.ok(await page.locator("dialog").isVisible());
+    await page.click("dialog button");
+  }
+});
+test("keyboard users can return to an earlier pinned card", async (t) => {
+  const page = await visit(t);
+  await page.locator(".project").last().focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(
+    await page.evaluate(() => {
+      const first = document.querySelector(".project");
+      const rect = first.getBoundingClientRect();
+      return (
+        document.activeElement === first &&
+        first.contains(
+          document.elementFromPoint(rect.left + 100, rect.bottom - 60),
+        )
+      );
+    }),
   );
 });

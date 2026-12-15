@@ -3,12 +3,15 @@ import { fileURLToPath } from "node:url";
 import sirv from "sirv";
 import compression from "compression";
 
-const serve = sirv(fileURLToPath(new URL("./dist", import.meta.url)), {
-  etag: true,
-  maxAge: 0,
-});
+function staticFiles(directory) {
+  return sirv(fileURLToPath(new URL(directory, import.meta.url)), {
+    etag: true,
+    maxAge: 0,
+  });
+}
 const compress = compression();
-export function createServer() {
+export function createServer(directory = "./dist") {
+  const serve = staticFiles(directory);
   return http.createServer((req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");

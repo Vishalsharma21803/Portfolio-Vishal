@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "start": "node server.mjs",
-    "test": "npm run build && node --test tests/*.test.mjs",
-    "perf": "node tests/performance.mjs"
+    "test": "vite build --outDir .test-dist && node --test tests/*.test.mjs",
+    "perf": "vite build --outDir .test-dist && node tests/performance.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
