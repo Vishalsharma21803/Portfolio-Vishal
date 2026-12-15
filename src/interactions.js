@@ -100,3 +100,17 @@ addEventListener("resize", queue);
 still.addEventListener("change", queue);
 new ResizeObserver(queue).observe(document.body);
 queue();
+
+const local = document.querySelector(".local time");
+const india = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata",
+  hour: "numeric",
+  minute: "2-digit",
+});
+function updateTime() {
+  const now = new Date();
+  local.dateTime = now.toISOString();
+  local.textContent = india.format(now);
+}
+updateTime();
+setInterval(updateTime, 10000);

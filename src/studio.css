@@ -960,3 +960,191 @@ details a {
 .scribbles {
   z-index: -1;
 }
+
+/* Sign-off */
+.signoff {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-inline: var(--edge);
+  border-radius: 2.8vw 2.8vw 0 0;
+}
+footer {
+  background: var(--cream);
+}
+.outro {
+  flex: 1;
+  padding: 7vw 0 8vw;
+  position: relative;
+  z-index: 1;
+}
+.signoff h2 {
+  font-size: 10.2vw;
+  margin: 0.26em 0 0.32em;
+  letter-spacing: -0.093em;
+}
+.signoff h2 a,
+.email,
+.end,
+.local {
+  display: flex;
+  align-items: center;
+}
+.signoff h2 a {
+  width: fit-content;
+}
+.signoff h2 .icon {
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.18em;
+  transition: transform 0.4s var(--spring);
+}
+.signoff h2 a:hover .icon {
+  transform: translate(0.05em, -0.05em);
+}
+.email {
+  gap: 1.2vw;
+  position: relative;
+}
+.email a {
+  font-size: 2.1vw;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  border-bottom: 1px solid #fff9;
+  line-height: 1.6;
+}
+.email [role] {
+  position: absolute;
+  top: 115%;
+  font-weight: 600;
+}
+.goodbye {
+  width: 41vw;
+  margin: 3.5vw -1.5vw -1px 0;
+  align-self: end;
+  position: relative;
+  transition:
+    opacity 0.75s var(--spring),
+    transform 0.85s var(--spring);
+}
+.goodbye img {
+  width: 100%;
+  height: auto;
+}
+.goodbye.awaiting {
+  transform: translateY(32%);
+}
+.goodbye svg {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.goodbye path {
+  stroke-dasharray: 90;
+  transition: stroke-dashoffset 0.6s 0.45s ease;
+}
+.goodbye.awaiting path {
+  stroke-dashoffset: 90;
+}
+.goodbye path:nth-child(2) {
+  animation: cheer 3s ease-in-out infinite;
+  transform-origin: 340px 95px;
+}
+@keyframes cheer {
+  0%,
+  78%,
+  100% {
+    scale: 1;
+  }
+  87% {
+    scale: 1.24;
+  }
+  94% {
+    scale: 0.91;
+  }
+}
+.end {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 2.5vw var(--edge);
+  gap: 2.2vw;
+  font-size: clamp(14px, 1.16vw, 26px);
+  font-weight: 540;
+  letter-spacing: -0.02em;
+}
+.local {
+  gap: 0.55em;
+}
+.local svg {
+  stroke-width: 1.45;
+  width: 1.5em;
+  height: 1.5em;
+}
+.local time {
+  color: #c7c3bd;
+  font-variant-numeric: tabular-nums;
+}
+.end span {
+  order: -1;
+  margin-right: auto;
+}
+.end a:last-child {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .signoff {
+    display: block;
+    border-radius: 26px 26px 0 0;
+  }
+  .outro {
+    padding: 58px 0 0;
+  }
+  .signoff h2 {
+    font-size: 18vw;
+  }
+  .email {
+    gap: 3vw;
+  }
+  .email a {
+    font-size: 5.65vw;
+  }
+  .email button {
+    width: 39px;
+    font-size: 15px;
+  }
+  .goodbye {
+    margin: 42px auto -1px;
+    width: min(82vw, 410px);
+  }
+  .end {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 24px 4vw;
+    padding: 28px var(--edge);
+  }
+  .local {
+    grid-area: 2/3;
+    justify-self: end;
+    font-size: 12px;
+  }
+  .end span {
+    grid-area: 2/1/3/3;
+    font-size: 12px;
+  }
+  .end a:last-child {
+    grid-area: 1/3;
+  }
+}
+@media (max-width: 368px) {
+  .local svg {
+    display: none;
+  }
+  .end {
+    gap: 20px 10px;
+  }
+}
