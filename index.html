@@ -292,32 +292,42 @@
               poster="/profile.webp"
             ></video>
           </button>
-          <span class="tip">Drag or tap to flip</span>
+
+          <svg class="scribbles" viewBox="0 0 420 420" aria-hidden="true">
+            <path
+              d="M74 60 47 25M53 79 10 71M91 42 86 14 M331 354c49 27 76 -7 53 -10 -24 -3 -6 51 30 38"
+            />
+            <path
+              d="M380 60Q380 84 404 88Q381 89 377 116Q375 90 351 88Q376 85 380 60Z"
+            />
+          </svg>
+          <span class="tip">Drag or tap to flip!</span>
         </div>
+
         <div class="bio reveal">
-          <h2 id="about-heading">About me<span>.</span></h2>
+          <div class="kicker"><span>✳</span>About me</div>
+          <h2 id="about-heading">
+            Hey, I’m<br />
+            Vishal Sharma<span>.</span>
+          </h2>
           <p>
-            I’m Vishal Sharma, a software engineer based in India. I work on
-            both sides of the stack at <strong>Sifars</strong>.
+            I’m a software engineer at <strong>Sifars</strong> in India. I build
+            the tools people use to get their work done.
           </p>
           <p>
-            I like solving problems that slow teams down. Sometimes that means
-            building a dashboard so everyone can see a deployment as it happens.
-            Other times it means making a change as simple as filling out a
-            form.
+            My favorite kind of fix? Turning a request that used to take a
+            developer into something anyone on the team can do. That’s how a
+            shopping app grew from 3 stores to 24.
           </p>
-          <div class="skills">
+          <div class="numbers">
+            <a
+              href="https://leetcode.com/u/vishal2003ggg/"
+              target="_blank"
+              rel="noopener"
+              ><b>400<span>+</span></b> Coding problems solved</a
+            >
             <div>
-              <h3>Frontend</h3>
-              <p>React, TypeScript, JavaScript, Tailwind CSS</p>
-            </div>
-            <div>
-              <h3>Backend</h3>
-              <p>Node.js, Express, PostgreSQL, MongoDB, Firebase</p>
-            </div>
-            <div>
-              <h3>Cloud &amp; DevOps</h3>
-              <p>Docker, Azure Pipelines, AWS, Nginx, Linux</p>
+              <b>Top 10<span>%</span></b> Dean’s List at LPU
             </div>
           </div>
         </div>
@@ -328,62 +338,103 @@
         aria-labelledby="exp-heading"
       >
         <h2 id="exp-heading" class="reveal">Experience<span>.</span></h2>
-        <details open>
-          <summary>
-            <span>Jul 2026 – Present</span><strong>Software Engineer I</strong
-            ><span>Sifars</span>
-          </summary>
-          <p>
-            I joined Sifars as an intern and moved into a full-time engineering
-            role in July. My work spans React portals, TypeScript APIs and cloud
-            deployments. For one accounting team, I built tools that let 12+
-            staff track deadlines and filing status across more than 5,000
-            records.
-          </p>
-        </details>
-        <details>
-          <summary>
-            <span>Jan – Jun 2026</span
-            ><strong>Software Development Intern</strong><span>Sifars</span>
-          </summary>
-          <p>
-            I built the Deployment Control Center to bring project status,
-            pipeline events and container logs into a single dashboard. I also
-            worked with the team on pull requests, code reviews and sprint
-            planning.
-          </p>
-        </details>
-        <details>
-          <summary>
-            <span>Nov 2024 – Mar 2025</span
-            ><strong>Software Development Intern</strong
-            ><span>Macbease Connections</span>
-          </summary>
-          <p>
-            I helped migrate a college community website to React, Node.js and
-            MongoDB. I built event and signup pages and brought scattered
-            Markdown guides together in a documentation site with sidebar
-            navigation.
-          </p>
-        </details>
-        <details>
-          <summary>
-            <span>2022 – 2026</span><strong>B.Tech in Computer Science</strong
-            ><span>Lovely Professional University</span>
-          </summary>
-          <p>
-            I graduated with an 8.41/10 CGPA in Computer Science and Engineering
-            and made the Dean’s List in my third year. I’ve solved over 400
-            problems across
-            <a href="https://leetcode.com/u/vishal2003ggg/">LeetCode</a> and
-            <a href="https://www.geeksforgeeks.org/profile/vishal23s8v"
-              >GeeksforGeeks</a
-            >.
-          </p>
-        </details>
-        <a class="pill cta" href="/Vishal-Sharma-Resume.pdf" download
-          >Download resume <svg class="icon"><use href="#download" /></svg
-        ></a>
+        <div class="journey">
+          <div class="pass reveal">
+            <div class="ticket">
+              <div class="ticket-meta">
+                <span>VS. / Résumé</span><span>2026</span>
+              </div>
+              <div class="ticket-main">
+                <strong>Vishal<br />Sharma</strong>
+                <div class="seal" aria-hidden="true">
+                  <svg viewBox="0 0 120 120">
+                    <defs>
+                      <path
+                        id="ring"
+                        d="M60,60 m-45,0a45,45 0 1,1 90,0a45,45 0 1,1 -90,0"
+                      />
+                    </defs>
+                    <text>
+                      <textPath href="#ring" textLength="281">
+                        FULL STACK ✦ DEVELOPER ✦
+                      </textPath>
+                    </text>
+                  </svg>
+                  <svg viewBox="0 0 40 40"><use href="#sunny" /></svg>
+                </div>
+              </div>
+              <p>Software Engineer · India</p>
+              <div class="barcode" aria-hidden="true"></div>
+              <div class="stub">
+                <a class="pill cta" href="/Vishal-Sharma-Resume.pdf" download
+                  >Download CV<svg class="icon"><use href="#download" /></svg
+                ></a>
+                <a
+                  href="/Vishal-Sharma-Resume.pdf"
+                  target="_blank"
+                  rel="noopener"
+                  >View PDF ↗</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="history">
+            <details name="career" open>
+              <summary>
+                <span>Jul 2026 – Present</span
+                ><strong>Software Engineer I</strong><span>Sifars</span>
+              </summary>
+              <p>
+                I joined Sifars as an intern and moved into a full-time
+                engineering role in July. My work spans React portals,
+                TypeScript APIs and cloud deployments. For one accounting team,
+                I built tools that let 12+ staff track deadlines and filing
+                status across more than 5,000 records.
+              </p>
+            </details>
+            <details name="career">
+              <summary>
+                <span>Jan – Jun 2026</span
+                ><strong>Software Development Intern</strong><span>Sifars</span>
+              </summary>
+              <p>
+                I built the Deployment Control Center to bring project status,
+                pipeline events and container logs into a single dashboard. I
+                also worked with the team on pull requests, code reviews and
+                sprint planning.
+              </p>
+            </details>
+            <details name="career">
+              <summary>
+                <span>Nov 2024 – Mar 2025</span
+                ><strong>Software Development Intern</strong
+                ><span>Macbease Connections</span>
+              </summary>
+              <p>
+                I helped migrate a college community website to React, Node.js
+                and MongoDB. I built event and signup pages and brought
+                scattered Markdown guides together in a documentation site with
+                sidebar navigation.
+              </p>
+            </details>
+            <details name="career">
+              <summary>
+                <span>2022 – 2026</span
+                ><strong>B.Tech in Computer Science</strong
+                ><span>Lovely Professional University</span>
+              </summary>
+              <p>
+                I graduated with an 8.41/10 CGPA in Computer Science and
+                Engineering and made the Dean’s List in my third year. I’ve
+                solved over 400 problems across
+                <a href="https://leetcode.com/u/vishal2003ggg/">LeetCode</a> and
+                <a href="https://www.geeksforgeeks.org/profile/vishal23s8v"
+                  >GeeksforGeeks</a
+                >.
+              </p>
+            </details>
+          </div>
+        </div>
       </section>
     </main>
     <footer id="contact" class="orange section">
@@ -416,7 +467,7 @@
       </div>
     </footer>
     <div class="dock" role="navigation" aria-label="Quick links">
-      <a href="#home" aria-label="Back to top"><span>VS.</span></a>
+      <a href="#home" aria-label="VS. — Back to top"><span>VS.</span></a>
       <a href="#toolkit">Stack</a><a href="#work">Work</a
       ><a href="#about">About</a><a href="#experience">Experience</a>
       <a href="#contact" aria-label="Contact"
