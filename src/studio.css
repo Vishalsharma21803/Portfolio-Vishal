@@ -312,6 +312,7 @@ small {
   padding: clamp(24px, 2.4vw, 60px) 0;
 }
 .skills strong {
+  justify-self: start;
   font-size: clamp(28px, 3.45vw, 76px);
   line-height: 1;
   letter-spacing: -0.075em;
@@ -761,7 +762,7 @@ footer .line,
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  font-size: 33.4vw;
+  font-size: 35.2vw;
   line-height: 0.96;
   font-weight: 500;
   letter-spacing: -0.065em;
@@ -790,7 +791,7 @@ footer .line,
 }
 @media (min-width: 2400px) {
   .wordmark {
-    font-size: 790px;
+    font-size: 820px;
   }
 }
 @media (max-width: 1050px) {
@@ -1000,7 +1001,7 @@ footer .line,
     font-size: clamp(11px, 3vw, 15px);
   }
   .wordmark {
-    font-size: 31.8vw;
+    font-size: 34vw;
     line-height: 1.14;
   }
   .end {
@@ -1274,5 +1275,12 @@ dialog,
   to {
     transform: translateY(-100%);
     visibility: hidden;
+  }
+}
+@media (max-width: 760px) {
+  nav.open {
+    max-height: calc(100dvh - 95px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }

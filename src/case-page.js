@@ -201,6 +201,22 @@ const notes = {
 const pad = (n) => String(n).padStart(2, "0");
 const hero = (p) => "/feature-" + p.scene + ".webp";
 
+// Close-up views show the next action in each workflow.
+function detail(scene) {
+  const snippets = {
+    deploy:
+      '<div class="log-view"><b>●　●　●</b><span>✓　Build complete</span><span>✓　Container started</span><span>›　Watching logs…</span></div>',
+    rewards: '<div class="award"><b>✓</b>Entry confirmed</div>',
+    cook: '<div class="saved-dish"><img src="/pasta.webp" alt="" loading="lazy"><b>♥　Saved</b></div>',
+    records: '<div class="track"><b>✓</b><i></i><b>✓</b><i></i><b>✓</b></div>',
+    cloud:
+      '<div class="log-view"><b>●　●　●</b><span>✓　Image published</span><span>✓　Services started</span><span>›　All checks passed</span></div>',
+    campus: '<div class="guide"><b>←</b><span>02 / 03</span><b>→</b></div>',
+    store: '<div class="stock"><b>18</b><b>24</b><b>12</b></div>',
+  };
+  return '<div class="detail">' + snippets[scene] + "</div>";
+}
+
 function screen(d, v, i, phone) {
   const [, heading, group, , items] = v;
   const photos = { rewards: "shoe", cook: "pasta", store: "feature-store" };
@@ -220,7 +236,7 @@ function screen(d, v, i, phone) {
  <div class="bezel">${phone ? "<i></i>" : "<i></i><i></i><i></i>"}</div>
  <div class="product">
  <div class="side"><strong>✳ ${d.brand}</strong><span>${group}</span><span>${d.views[1 - i][2]}</span></div>
- <div class="screen-content"><small>${group}</small><strong>${heading}</strong>${graph}
+ <div class="screen-content"><small>${group}</small><strong>${heading}</strong>${i ? detail(d.scene) : graph}
  ${items
    .map((row) => {
      const [name, value] = row.split("|");
@@ -266,7 +282,7 @@ function story(p) {
  </section>
  <section class="outcome reveal"><div><strong>${d.number}</strong><small>${d.unit}</small></div><div><h2>${d.foot}</h2><p>${d.result}</p></div></section>
  <a class="following" href="${pathFor(next)}"><div class="line">Next project <span>${pad(work.indexOf(next) + 1)} / ${pad(work.length)}</span></div>
- <div class="next-grid"><div><h2>${next.title} <svg class="icon"><use href="#diagonal"/></svg></h2><small>${next.category} · ${next.year}</small></div>
+ <div class="next-grid"><div><h2>${next.title}&nbsp;<svg class="icon"><use href="#diagonal"/></svg></h2><small>${next.category} · ${next.year}</small></div>
  <img class="banner" src="${hero(next)}" loading="lazy" alt=""></div></a>
  </main>`;
 }

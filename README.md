@@ -24,7 +24,7 @@ The production server binds to 127.0.0.1 on port 4187 by default. Set PORT to ch
 
 ## Content and privacy
 
-- Edit the introduction, availability, social links, biography, experience and contact information in [index.html](index.html). Edit the project stories in [src/work.js](src/work.js). The services previews, tool logos, scrolling text and project stack live in [src/interactions.js](src/interactions.js).
+- Edit the introduction, availability, social links, biography, experience and contact information in [index.html](index.html). Project details live in [src/projects.js](src/projects.js). [src/case-page.js](src/case-page.js) renders the case studies. The Vite plugin in [vite.config.js](vite.config.js) serves them in development and generates static pages under `dist/works/` when building. The services previews, tool logos, scrolling text and project stack live in [src/interactions.js](src/interactions.js).
 - The cover images are concept mockups. Original artwork and generation prompts are in [artwork](artwork/prompt.md).
 - [src/koi.js](src/koi.js) draws the mouse companion and the pond. The companion pauses outside the page and respects reduced motion. Its footer toggle stores the preference locally.
 - The About section uses a real photo and a silent, opt-in video. The hero illustration has pointer and scroll parallax.
