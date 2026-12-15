@@ -270,21 +270,73 @@ h1 path:nth-child(6) {
   bottom: var(--floor);
   left: var(--edge);
 }
+
 .availability {
   display: flex;
   align-items: center;
-  gap: 0.7em;
-  font-size: clamp(14px, 1.05vw, 21px);
-  font-weight: 550;
-  letter-spacing: -0.015em;
+  gap: 0.55em;
+  font-weight: 620;
+  font-size: clamp(15px, 1.18vw, 26px);
+  letter-spacing: -0.025em;
 }
-.availability i {
-  width: 0.62em;
-  height: 0.62em;
-  border-radius: 50%;
-  background: #baff84;
-  box-shadow: 0 0 0 0.28em #f9ffdc38;
-  margin-left: 0.28em;
+.availability svg {
+  width: 1.95em;
+  height: 1.95em;
+  animation: hello 5s ease-in-out infinite;
+  rotate: -10deg;
+  overflow: visible;
+}
+#sunny ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.5s linear infinite;
+}
+.availability:hover svg {
+  animation: happy 0.7s ease;
+}
+@keyframes blink {
+  0%,
+  42%,
+  46%,
+  50%,
+  54%,
+  100% {
+    transform: scaleY(1);
+  }
+  44%,
+  52% {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes hello {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: translateY(-20%) rotate(18deg);
+  }
+  84% {
+    transform: rotate(-10deg);
+  }
+  90% {
+    transform: translateY(-10%) rotate(12deg);
+  }
+}
+@keyframes happy {
+  40% {
+    transform: translateY(-22%) rotate(28deg) scale(1.15);
+  }
+  75% {
+    transform: rotate(-12deg);
+  }
+}
+.socials .icon {
+  transition: rotate 0.35s var(--spring);
+}
+.socials a:hover .icon {
+  rotate: -12deg;
 }
 .intro p {
   font-size: clamp(38px, min(4.45vw, 7svh), 110px);
