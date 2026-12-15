@@ -128,45 +128,6 @@ export function initHome() {
       );
     scrollTo({ top, behavior: "instant" });
   });
-
-  const film = get(".film"),
-    video = get(".film video");
-  let playing = false,
-    inView = false;
-  // A pending play() can reject after a pause, visibility change or newer play.
-  let request = 0;
-  function syncVideo() {
-    const current = ++request;
-    if (playing && inView && !document.hidden)
-      video.play().catch(() => {
-        if (current === request) {
-          playing = false;
-          syncVideo();
-        }
-      });
-    else video.pause();
-    film.setAttribute("aria-pressed", playing);
-    film.setAttribute(
-      "aria-label",
-      playing ? "Pause clip of Vishal" : "Play clip of Vishal",
-    );
-    film.querySelector("i").textContent = playing ? "Ⅱ" : "▶";
-    film.querySelector("b").textContent = playing ? "Pause clip" : "Play clip";
-  }
-  video.addEventListener("error", () => {
-    playing = false;
-    syncVideo();
-  });
-  film.disabled = false;
-  film.onclick = () => {
-    playing = !playing;
-    syncVideo();
-  };
-  new IntersectionObserver(([e]) => {
-    inView = e.isIntersecting;
-    syncVideo();
-  }).observe(film);
-  document.addEventListener("visibilitychange", syncVideo);
 }
 
 // Reuse the same eight thumbnails. The section clips them and owns all pointer events.

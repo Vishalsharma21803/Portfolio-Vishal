@@ -499,53 +499,27 @@ small {
 .about {
   align-items: center;
 }
-.film {
-  width: 100%;
+.about-photo {
   aspect-ratio: 0.83;
-  position: relative;
   overflow: hidden;
   border-radius: 22px;
-  background: #ded4ca;
+  background: #d4dfe7;
 }
-.film img,
-.film video {
-  position: absolute;
-  inset: 0;
+.about-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition:
-    opacity 0.4s,
-    scale 0.6s;
+  object-position: 50% 90%;
+  transform-origin: 50% 100%;
+  scale: 1.12;
 }
-.film:hover img {
-  scale: 1.04;
-}
-.film video {
-  opacity: 0;
-}
-.film[aria-pressed="true"] video {
-  opacity: 1;
-}
-.film span {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  position: absolute;
-  left: 6%;
-  bottom: 5%;
-  font-size: 15px;
-  letter-spacing: -0.03em;
-  padding: 7px 18px 7px 7px;
-  border-radius: 6em;
-  background: #fff;
-}
-.film i {
-  font: normal 13px/36px sans-serif;
-  color: white;
-  border-radius: 50%;
-  width: 36px;
-  background: var(--ink);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .about-photo img {
+    transition: scale 0.6s;
+  }
+  .about-photo:hover img {
+    scale: 1.16;
+  }
 }
 .bio {
   position: relative;
@@ -989,7 +963,7 @@ footer .line,
   .cv {
     gap: 32px;
   }
-  .film {
+  .about-photo {
     aspect-ratio: 0.96;
   }
   .bio {
@@ -1381,15 +1355,11 @@ dialog,
 
 /* These links work before enhancement, including when the module fails. */
 .nav-fallback,
-html:not(.enhanced)
-  :is(.menu, .fish-toggle, .email button, .replay, .scenes, .film span) {
+html:not(.enhanced) :is(.menu, .fish-toggle, .email button, .replay, .scenes) {
   display: none;
 }
 html:not(.enhanced) .preview {
   background: #ffc077;
-}
-html:not(.enhanced) .film {
-  pointer-events: none;
 }
 html:not(.enhanced) .example[hidden] {
   display: block;

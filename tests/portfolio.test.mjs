@@ -47,6 +47,8 @@ test("production assets and privacy boundary", async () => {
   for (const path of [
     "/vishal_sharma_master_resume.pdf",
     "/Images/",
+    "/vishal.webp",
+    "/turn.mp4",
     "/src/main.js",
     "/package.json",
     "/artwork/portrait.png",
@@ -56,10 +58,12 @@ test("production assets and privacy boundary", async () => {
   const pdf = await fetch(url + "/Vishal-Sharma-Resume.pdf");
   assert.equal(pdf.headers.get("content-type"), "application/pdf");
   assert.equal((await pdf.arrayBuffer()).byteLength, 67131);
-  const clip = await fetch(url + "/turn.mp4", {
-    headers: { Range: "bytes=0-499" },
-  });
-  assert.equal(clip.status, 206);
+  const portrait = await fetch(url + "/vishal-lakeside.jpg");
+  assert.equal(portrait.headers.get("content-type"), "image/jpeg");
+  assert.deepEqual(
+    Buffer.from(await portrait.arrayBuffer()),
+    await readFile("public/vishal-lakeside.jpg"),
+  );
 });
 test("desktop navigation, download, intro links, and clipboard", async (t) => {
   const page = await visit(t, {
@@ -95,16 +99,33 @@ test("desktop navigation, download, intro links, and clipboard", async (t) => {
   await page.click(".end a:last-child");
   assert.equal(await page.evaluate(() => scrollY), 0);
 });
-test("portrait clip, keyboard playback and pause off screen", async (t) => {
+test("About shows only the lakeside photo with no playback controls", async (t) => {
   const page = await visit(t);
-  await page.click(".film");
-  await page.waitForFunction(
-    () => document.querySelector("video").currentTime > 0.25,
+  const photo = page.locator("#about img");
+  assert.equal(await photo.count(), 1);
+  assert.equal(await photo.getAttribute("src"), "/vishal-lakeside.jpg");
+  assert.match(await photo.getAttribute("alt"), /Vishal Sharma/);
+  assert.equal(await page.locator("#about :is(button, video)").count(), 0);
+  await photo.scrollIntoViewIfNeeded();
+  await photo.evaluate((img) => img.decode());
+  await page.waitForFunction(() => {
+    const frame = document.querySelector(".about-photo");
+    return (
+      !frame.classList.contains("awaiting") &&
+      getComputedStyle(frame).opacity === "1"
+    );
+  });
+  assert.deepEqual(
+    await photo.evaluate((img) => {
+      const style = getComputedStyle(img);
+      return [style.filter, style.opacity];
+    }),
+    ["none", "1"],
   );
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForFunction(() => document.querySelector("video").paused);
-  await page.locator(".film").press("Enter");
-  assert.equal(await page.getAttribute(".film", "aria-pressed"), "false");
+  assert.deepEqual(
+    await photo.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
+    [1365, 1600],
+  );
 });
 test("mobile navigation, services and saving the contact with reduced motion", async (t) => {
   const page = await visit(t, {
@@ -119,12 +140,8 @@ test("mobile navigation, services and saving the contact with reduced motion", a
   assert.equal(new URL(page.url()).hash, "#services");
   await page.tap(".skills button:nth-child(2)");
   assert.match(await page.innerText(".preview"), /WebSockets/);
-  await page.tap(".film");
-  await page.waitForFunction(
-    () => document.querySelector("video").currentTime > 0.1,
-  );
-  await page.tap(".film");
-  assert.equal(await page.locator("video").evaluate((v) => v.paused), true);
+  await page.locator("#about img").scrollIntoViewIfNeeded();
+  await page.locator("#about img").evaluate((img) => img.decode());
   const download = page.waitForEvent("download");
   await page.tap(".save-contact");
   const card = await download;
@@ -796,41 +813,17 @@ test("a blocked module leaves usable navigation, projects, services and contact"
   assert.equal(await page.innerText("h1"), "Shopping Rewards");
 });
 
-test("rejected playback resets the label and a stale rejection cannot cancel a retry", async (t) => {
-  const page = await visit(t, { reducedMotion: "reduce" });
-  await page.evaluate(() => {
-    const video = document.querySelector("video");
-    video.play = () =>
-      Promise.reject(new DOMException("Denied", "NotAllowedError"));
+test("About keeps the portrait visible without JavaScript", async (t) => {
+  const page = await visit(t, {
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
   });
-  await page.click(".film");
-  await page.waitForFunction(
-    () =>
-      document.querySelector(".film").getAttribute("aria-pressed") === "false",
-  );
-  assert.equal(
-    await page.getAttribute(".film", "aria-label"),
-    "Play clip of Vishal",
-  );
-  assert.equal(await page.innerText(".film b"), "Play clip");
-  await page.evaluate(() => {
-    const video = document.querySelector("video");
-    const toggle = document.querySelector(".film");
-    let fail;
-    video.play = () =>
-      new Promise((_, reject) => {
-        fail = reject;
-      });
-    toggle.click();
-    toggle.click();
-    delete video.play;
-    toggle.click();
-    fail(new DOMException("Interrupted", "AbortError"));
-  });
-  await page.waitForFunction(
-    () => document.querySelector("video").currentTime > 0.1,
-  );
-  assert.equal(await page.getAttribute(".film", "aria-pressed"), "true");
+  await page.goto(url + "/#about");
+  const photo = page.locator("#about img");
+  await photo.scrollIntoViewIfNeeded();
+  await photo.evaluate((img) => img.decode());
+  assert.equal(await photo.isVisible(), true);
+  assert.equal(await page.locator("#about .awaiting").count(), 0);
 });
 
 test("enabling reduced motion immediately cancels active story entrances", async (t) => {

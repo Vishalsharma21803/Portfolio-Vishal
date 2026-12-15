@@ -16,10 +16,8 @@ page.on("console", (msg) => {
   if (msg.type() === "error") console.log(msg.text());
 });
 await page.goto("http://127.0.0.1:" + server.address().port);
-for (const id of ["home", "intro", "work", "video", "contact", "footer"]) {
-  if (id === "video") await page.click(".film");
-  else if (id === "footer")
-    await page.locator(".wordmark").scrollIntoViewIfNeeded();
+for (const id of ["home", "intro", "work", "about", "contact", "footer"]) {
+  if (id === "footer") await page.locator(".wordmark").scrollIntoViewIfNeeded();
   else
     await page.evaluate(
       (id) =>
