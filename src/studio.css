@@ -1019,8 +1019,8 @@ footer {
   font-weight: 600;
 }
 .goodbye {
-  width: 41vw;
-  margin: 3.5vw -1.5vw -1px 0;
+  width: 44vw;
+  margin: 3.5vw calc(-1 * var(--edge)) -1px 0;
   align-self: end;
   position: relative;
   transition:
@@ -1053,7 +1053,7 @@ footer {
 }
 .goodbye path:nth-child(2) {
   animation: cheer 3s ease-in-out infinite;
-  transform-origin: 340px 95px;
+  transform-origin: 402px 84px;
 }
 @keyframes cheer {
   0%,
@@ -1118,8 +1118,8 @@ footer {
     font-size: 15px;
   }
   .goodbye {
-    margin: 42px auto -1px;
-    width: min(82vw, 410px);
+    margin: 42px calc(-1 * var(--edge)) -1px auto;
+    width: min(90vw, 465px);
   }
   .end {
     display: grid;
