@@ -661,3 +661,57 @@ test("Boba stays on screen and keeps dialog and case study controls clickable", 
   await page.mouse.up();
   assert.equal(await page.locator("html.chasing-berry").count(), 0);
 });
+
+test("vertical overscroll is disabled without blocking normal page, menu or dialog scrolling", async (t) => {
+  const page = await visit(t, {
+    viewport: { width: 640, height: 360 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const policy = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => getComputedStyle(el).overscrollBehaviorY);
+  assert.equal(await policy("html"), "none");
+  const touch = await page.context().newCDPSession(page);
+  async function swipe(from, to) {
+    const send = (type, y) =>
+      touch.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: y == null ? [] : [{ x: 275, y }],
+      });
+    await send("touchStart", from);
+    for (let i = 1; i <= 8; i++)
+      await send("touchMove", from + ((to - from) * i) / 8);
+    await send("touchEnd");
+  }
+  await swipe(120, 310);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.tap(".menu");
+  assert.equal(await policy("nav"), "none");
+  await swipe(310, 145);
+  await page.waitForFunction(() => document.querySelector("nav").scrollTop > 0);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.tap(".menu");
+  await swipe(310, 110);
+  await page.waitForFunction(() => scrollY > 0);
+  await page.tap("#all");
+  assert.equal(await policy("dialog"), "none");
+  await swipe(280, 105);
+  await page.waitForFunction(
+    () => document.querySelector("dialog").scrollTop > 0,
+  );
+  await page.goto(url + "/works/shopping-rewards/");
+  assert.equal(await policy("html"), "none");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await swipe(290, 105);
+  assert.ok(
+    await page.evaluate(
+      () =>
+        Math.abs(
+          scrollY + innerHeight - document.documentElement.scrollHeight,
+        ) < 2,
+    ),
+  );
+});

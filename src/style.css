@@ -12,6 +12,7 @@
   color: var(--ink);
   background: var(--cream);
   scroll-behavior: smooth;
+  overscroll-behavior-y: none;
 }
 * {
   box-sizing: border-box;

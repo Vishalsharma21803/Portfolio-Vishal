@@ -1375,6 +1375,6 @@ dialog,
   nav.open {
     max-height: calc(100dvh - 95px);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: contain none;
   }
 }
