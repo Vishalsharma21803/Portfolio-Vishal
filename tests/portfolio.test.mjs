@@ -128,15 +128,34 @@ test("mobile navigation, services and koi feeding", async (t) => {
   assert.equal(await page.isVisible(".companion"), false);
   assert.equal(await page.locator("footer img,#contact img").count(), 0);
 });
-test("koi follows the mouse, respects settings and never captures clicks", async (t) => {
+test("Boba eats a strawberry, clears the pointer and remembers the header setting", async (t) => {
   const page = await visit(t);
   await page.mouse.move(100, 100);
   await page.waitForSelector(".companion");
   await page.mouse.move(840, 480, { steps: 6 });
+  await page.waitForSelector(".berry");
+  assert.equal(
+    await page.locator(".companion svg").getAttribute("viewBox"),
+    "0 0 44 30",
+  );
+  assert.equal(
+    await page.evaluate(() => getComputedStyle(document.body).cursor),
+    "none",
+  );
+  await page.waitForSelector(".pixel-heart");
+  assert.equal(await page.locator(".pixel-heart").count(), 2);
+  await page.waitForSelector(".berry", { state: "hidden" });
+  assert.notEqual(
+    await page.evaluate(() => getComputedStyle(document.body).cursor),
+    "none",
+  );
   await page.waitForFunction(() => {
     const box = document.querySelector(".companion").getBoundingClientRect();
     return (
-      Math.abs(Math.hypot(box.left + 56 - 840, box.top + 56 - 480) - 30) < 4
+      Math.abs(
+        Math.hypot(box.x + box.width / 2 - 840, box.y + box.height / 2 - 480) -
+          34,
+      ) < 2
     );
   });
   assert.equal(
@@ -158,6 +177,8 @@ test("koi follows the mouse, respects settings and never captures clicks", async
   assert.equal(await page.isVisible(".companion"), true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.mouse.move(450, 310);
+  assert.equal(await page.isVisible(".berry"), false);
+  assert.equal(await page.locator("html.chasing-berry").count(), 0);
   await page.waitForSelector(".companion", { state: "hidden" });
   assert.equal(
     await page.evaluate(
@@ -434,10 +455,10 @@ test("story headings rise on entry and the deployment replay shares progress wit
   assert.equal(await page.isVisible(".replay"), false);
 });
 
-test("Swim buddy stays in the header and process illustrations follow the four stages", async (t) => {
+test("Boba stays in the header and process illustrations follow the four stages", async (t) => {
   const page = await visit(t);
   await page.waitForSelector(".opening", { state: "hidden" });
-  assert.equal(await page.innerText("header .fish-toggle"), "Swim buddy");
+  assert.equal(await page.innerText("header .fish-toggle"), "Boba");
   assert.deepEqual(
     await page
       .locator(".step")
@@ -494,4 +515,39 @@ test("a scoped photo trail fades at rest, clears on exit and respects reduced mo
   assert.equal(await count(), 0);
   await page.click(".columns a");
   assert.equal(new URL(page.url()).pathname, "/works/shopping-rewards/");
+});
+
+test("Boba stays on screen and keeps dialog and case study controls clickable", async (t) => {
+  const page = await visit(t);
+  await page.waitForSelector(".opening", { state: "hidden" });
+  await page.mouse.move(2, 718);
+  await page.waitForSelector(".berry", { state: "hidden" });
+  await page.waitForFunction(() => {
+    const box = document.querySelector(".companion").getBoundingClientRect();
+    return box.left >= 0 && box.bottom <= innerHeight && box.right < 76;
+  });
+  await page.click("#all");
+  await page.locator(".index-row").first().hover();
+  await page.waitForSelector("dialog .berry");
+  assert.equal(
+    await page
+      .locator(".index-row")
+      .first()
+      .evaluate((el) => getComputedStyle(el).cursor),
+    "pointer",
+  );
+  await page.locator(".index-row").first().click();
+  await page.waitForURL("**/works/deployment-control-center/");
+  await page.mouse.move(465, 384);
+  await page.waitForSelector(".companion");
+  await page.waitForSelector(".pixel-heart");
+  await page.waitForSelector(".companion.resting");
+  await page.mouse.click(465, 384);
+  await page.waitForSelector(".companion:not(.resting)");
+  await page.waitForSelector(".berry");
+  await page.mouse.down();
+  await page.mouse.move(505, 392);
+  await page.waitForSelector(".boba-layer", { state: "hidden" });
+  await page.mouse.up();
+  assert.equal(await page.locator("html.chasing-berry").count(), 0);
 });

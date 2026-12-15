@@ -794,7 +794,7 @@ footer .line,
 }
 .fish-toggle {
   border-radius: 3em;
-  padding: 10px 13px;
+  padding: 8px 13px 8px 10px;
   background: #fffcf7f5;
   color: var(--ink);
   border: 1px solid #1111;
@@ -830,7 +830,18 @@ footer .line,
   transform: translateX(12px);
 }
 .fish-toggle svg {
-  display: none;
+  width: 31px;
+  overflow: visible;
+  transition:
+    transform 0.35s var(--spring),
+    filter 0.25s;
+}
+.fish-toggle[aria-pressed="false"] svg {
+  filter: grayscale(1);
+  opacity: 0.68;
+}
+.fish-toggle:hover svg {
+  transform: translateY(-2px) rotate(-9deg);
 }
 @media (max-width: 1050px) {
   .fish-toggle span,
@@ -842,18 +853,6 @@ footer .line,
     height: 40px;
     justify-content: center;
     padding: 0;
-    color: #777;
-  }
-  .fish-toggle svg {
-    display: block;
-    width: 24px;
-  }
-  .fish-toggle[aria-pressed="true"] {
-    color: #ce3808;
-    background: white;
-  }
-  .fish-toggle[aria-pressed="true"] svg {
-    fill: #ffbd87;
   }
 }
 @media (max-width: 760px) {

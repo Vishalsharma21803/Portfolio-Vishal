@@ -1,0 +1,141 @@
+.chasing-berry body,
+.chasing-berry dialog {
+  cursor: none;
+}
+.boba-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.companion,
+.berry,
+.boba-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.companion,
+.berry {
+  will-change: transform;
+  filter: drop-shadow(0 2px 1px #23112938);
+}
+.companion {
+  width: 54px;
+  transition: opacity 0.2s;
+}
+.companion svg {
+  width: 100%;
+  overflow: visible;
+  animation: boba-float 2.4s ease-in-out infinite;
+}
+.berry {
+  width: 20px;
+}
+.berry svg {
+  width: 100%;
+}
+.companion .eyes,
+.companion .ribbons {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.companion .eyes {
+  animation: boba-blink 4.1s infinite;
+}
+.companion .ribbons {
+  transform-origin: right center;
+  animation: boba-wag 0.75s ease-in-out infinite alternate;
+}
+.companion .frill {
+  animation: boba-pulse 1.1s ease-in-out infinite alternate;
+}
+.companion .twinkles {
+  animation: boba-glow 1s steps(3) infinite alternate;
+}
+.companion.resting {
+  opacity: 0.5;
+  transition-duration: 0.8s;
+}
+.companion.resting .eyes {
+  animation: none;
+  transform: scaleY(0.24);
+}
+.companion.resting .ribbons {
+  animation-duration: 2s;
+}
+.boba-particle {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 0 1px #381e3a66;
+}
+.pixel-heart {
+  width: 14px;
+  height: 12px;
+  background: #ff3976;
+  clip-path: polygon(
+    0 17%,
+    14% 17%,
+    14% 0,
+    43% 0,
+    43% 17%,
+    57% 17%,
+    57% 0,
+    86% 0,
+    86% 17%,
+    100% 17%,
+    100% 50%,
+    86% 50%,
+    86% 67%,
+    71% 67%,
+    71% 83%,
+    57% 83%,
+    57% 100%,
+    43% 100%,
+    43% 83%,
+    29% 83%,
+    29% 67%,
+    14% 67%,
+    14% 50%,
+    0 50%
+  );
+}
+@keyframes boba-float {
+  50% {
+    translate: 0 -2px;
+  }
+}
+@keyframes boba-wag {
+  from {
+    transform: scaleY(0.85) rotate(7deg);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes boba-blink {
+  0%,
+  88%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes boba-pulse {
+  to {
+    transform: translateY(-1.2px);
+  }
+}
+@keyframes boba-glow {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -625,20 +625,3 @@ dialog .close {
     font-size: min(4vw, 44px);
   }
 }
-.companion {
-  position: fixed;
-  inset: 0 auto auto 0;
-  width: 112px;
-  height: 112px;
-  z-index: 999;
-  pointer-events: none;
-  will-change: transform;
-  filter: drop-shadow(0 2px 2px #20100947);
-}
-.companion {
-  transition: opacity 0.18s ease;
-}
-.companion.resting {
-  opacity: 0.37;
-  transition-duration: 0.7s;
-}

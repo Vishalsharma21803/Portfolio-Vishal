@@ -1,3 +1,4 @@
+import "./boba.js";
 import "./koi.js";
 import { initWork } from "./work.js";
 import { initHome } from "./interactions.js";
