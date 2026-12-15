@@ -1,5 +1,22 @@
 # Portfolio production review
 
+## Follow-up after the fixes
+
+16 December 2026 · Verification of changes since `084c664`
+
+**The reproduced problems passed their regression checks.** The original audit below records the earlier build. Its screenshots show the issues before correction.
+
+- The menu puts its links after the trigger on narrow screens. Forward and reverse keyboard traversal, Escape and navigation to a section passed. The project dialog clears its own fragment and returns focus when closed.
+- Small screens keep the social links separate from the work button. The header allows more room for enlarged text. The printed email wraps inside the paper. The 20px minimum-font test checks both header states.
+- The header has a lighter orange gradient. In Chrome, sampled navigation and résumé contrast was at least 4.65∶1. The desktop availability and role samples at 1440×900 were about 5.0∶1 and 5.6∶1. The work count passed the expanded axe checks.
+- Projects, services and technologies render into the built HTML. The menu and project index have native link fallbacks. All eight live routes returned 200 with the email readable and its link usable when scripts were disabled. Cloudflare’s email rewriting is disabled for the public contact markup.
+- Rejected playback resets the button, stale play requests cannot undo a later retry, and enabling reduced motion cancels active entrances. Animation timings are unchanged.
+- Case generation now uses an HTML parser, checks required elements, uses separate role and team fields and supplies the missing color. Project counts come from the data. The preview keeps indexing disabled. Production configuration and deployment instructions are in the [README](../README.md#hosting).
+
+**Test record.** All 27 main tests and three browser suites passed locally. The layout sweep covered 720 combinations of route, viewport and engine. Short desktop Chrome samples reported 58–60 animation frame callbacks per second. An independent clean install produced identical build files and npm reported no known dependency vulnerabilities. The tunnel also passed the interactive navigation, Boba, replay, contact and download checks. Physical phones, desktop Safari, screen readers, the permanent host and a remote CI run remain outside this verification.
+
+## Original review
+
 16 December 2026 · Independent review of `e012a3b` and verification of the overscroll patch
 
 **Verdict — ready for a preview. Hold a public launch.** Normal navigation worked across the eight pages. The most important issues are keyboard access to the mobile menu and an overlapping link that can send visitors to the wrong destination. Readability, resilience to script failures and the deployment configuration also need attention before launch.

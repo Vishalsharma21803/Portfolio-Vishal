@@ -1,5 +1,11 @@
 // Split only short headings. Body copy keeps its natural line breaks and selection.
 export function revealStories(reduced) {
+  reduced.addEventListener("change", () => {
+    if (!reduced.matches) return;
+    for (const animation of document.getAnimations()) {
+      if (animation.id === "portfolio-entrance") animation.cancel();
+    }
+  });
   if (reduced.matches) return;
   const observer = new IntersectionObserver(
     (entries) => {
@@ -22,6 +28,7 @@ export function revealStories(reduced) {
               { transform: "translateY(0)", opacity: 1 },
             ],
             {
+              id: "portfolio-entrance",
               duration: 880,
               delay: words.length ? i * 65 : 85,
               easing: "cubic-bezier(.16,1,.3,1)",

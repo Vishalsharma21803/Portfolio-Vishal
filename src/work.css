@@ -519,3 +519,10 @@ article h2 {
     margin-top: 44px;
   }
 }
+
+#work > #project-list:not(:target) {
+  display: none;
+}
+#work:has(#all:target) > #project-list {
+  display: block;
+}

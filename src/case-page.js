@@ -1,3 +1,4 @@
+import { parse, parseFragment, serialize } from "parse5";
 import { work, pathFor } from "./projects.js";
 
 const notes = {
@@ -7,6 +8,7 @@ const notes = {
       "Is the build still running, or did the service fail to start? Answering that meant checking three platforms and matching up their logs by hand.",
     alt: "A completed release on a widescreen monitor beside three small servers",
     color: "#ad340e",
+    paper: "#f4dddb",
     views: [
       [
         "Release status",
@@ -279,11 +281,10 @@ function story(p) {
   const index = work.indexOf(p),
     next = work[(index + 1) % work.length];
   const d = { ...p, ...notes[p.scene] };
-  const [role, company] = d.role.split(" · ");
   const facts = [
     ["Project", d.category],
-    ["My role", role],
-    ["Team", company],
+    ["My role", d.role],
+    ["Team", d.team],
     ["Year", d.year],
   ];
   return `<main id="study" class="case-study study-${p.scene}" style="--theme:${d.color};--tint:${d.paper}">
@@ -316,26 +317,71 @@ function story(p) {
  <img class="banner" src="${hero(next)}" loading="lazy" alt=""></div></a>
  </main>`;
 }
-export function casePage(template, p) {
-  // Preserve the built entry points, navigation, icon definitions and footer.
-  return template
-    .replace(/<title>.*?<\/title>/, `<title>${p.title} — Vishal Sharma</title>`)
-    .replace(
-      /name="description"\s+content="[^"]+"/,
-      `name="description" content="${notes[p.scene].intro}"`,
-    )
-    .replace("/portrait-v3.webp", hero(p))
-    .replace(/<div class="opening"[\s\S]*?(?=<svg class="defs")/, "")
-    .replace("<header>", '<header class="compact">')
-    .replace(/<dialog[\s\S]*?<\/dialog>/, "")
-    .replace(
-      /href="#(work|services|about|experience|process|home|contact)"/g,
-      'href="/#$1"',
-    )
-    .replace(
-      'class="skip" href="/#work">Skip to work',
-      'class="skip" href="#study">Skip to case study',
-    )
-    .replace('href="/#home">Back to top', 'href="#study">Back to top')
-    .replace(/<main>[\s\S]*?<\/main>/, story(p));
+// Parse the built shell so formatting, attribute order and asset hashes may change.
+export function casePage(template, project) {
+  const doc = parse(template);
+  const html = doc.childNodes.find((node) => node.tagName === "html");
+  const [head, body] = html.childNodes.filter((node) => node.tagName);
+  const attr = (node, key) => node.attrs.find((a) => a.name === key);
+  const has = (node, name) =>
+    attr(node, "class")?.value.split(/\s+/).includes(name);
+  const children = (node) => node.childNodes.filter((n) => n.tagName);
+  const required = (parent, tag, test = () => true) => {
+    const matches = children(parent).filter(
+      (n) => n.tagName === tag && test(n),
+    );
+    if (matches.length !== 1)
+      throw new Error(`Expected one ${tag} in ${project.slug} shell`);
+    return matches[0];
+  };
+  required(head, "title").childNodes[0].value =
+    `${project.title} — Vishal Sharma`;
+  attr(
+    required(head, "meta", (n) => attr(n, "name")?.value === "description"),
+    "content",
+  ).value = notes[project.scene].intro;
+  attr(
+    required(
+      head,
+      "link",
+      (n) =>
+        attr(n, "rel")?.value === "preload" && attr(n, "as")?.value === "image",
+    ),
+    "href",
+  ).value = hero(project);
+
+  const main = required(body, "main");
+  const opening = required(body, "div", (n) => has(n, "opening"));
+  const dialog = required(body, "dialog");
+  const header = required(body, "header");
+  const classes = attr(header, "class");
+  if (classes) classes.value += " compact";
+  else header.attrs.push({ name: "class", value: "compact" });
+
+  function updateLinks(node) {
+    for (const child of children(node)) {
+      if (child.tagName === "a" && attr(child, "href")) {
+        const href = attr(child, "href");
+        if (has(child, "skip")) {
+          href.value = "#study";
+          child.childNodes[0].value = "Skip to case study";
+        } else if (has(node, "end") && href.value === "#home")
+          href.value = "#study";
+        else if (
+          href.value.startsWith("#") &&
+          !["#navigation", "#page"].includes(href.value)
+        )
+          href.value = "/" + href.value;
+      }
+      if (child !== main) updateLinks(child);
+    }
+  }
+  updateLinks(body);
+  body.childNodes = body.childNodes.filter(
+    (n) => n !== dialog && n !== opening,
+  );
+  body.childNodes[body.childNodes.indexOf(main)] = parseFragment(
+    story(project),
+  ).childNodes[0];
+  return serialize(doc);
 }

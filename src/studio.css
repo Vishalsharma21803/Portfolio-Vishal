@@ -96,7 +96,7 @@ h2 sup {
   vertical-align: top;
   display: inline-block;
   margin: 0.16em 0 0 0.26em;
-  color: #df400d;
+  color: #c83a0b;
 }
 h3 {
   font-size: clamp(25px, 2.1vw, 48px);
@@ -302,7 +302,7 @@ small {
 .skills {
   border-top: 1px solid var(--rule);
 }
-.skills button {
+.skills :is(button, a) {
   display: grid;
   grid-template-columns: 9% 48% 1fr;
   align-items: center;
@@ -341,7 +341,7 @@ small {
   align-items: center;
   container-type: inline-size;
 }
-.preview > div {
+.preview > div:not([hidden]) {
   display: grid;
   place-items: center;
   animation: arrive 0.46s var(--spring);
@@ -857,7 +857,7 @@ footer .line,
   .timeline small:last-child {
     text-align: right;
   }
-  .skills button {
+  .skills :is(button, a) {
     grid-template-columns: 10% 1fr;
     row-gap: 10px;
     padding: 20px 0;
@@ -941,7 +941,7 @@ footer .line,
   .services {
     gap: 22px;
   }
-  .skills button {
+  .skills :is(button, a) {
     padding-block: 17px;
     grid-template-columns: 9% 44% 1fr;
     gap: 0;
@@ -956,7 +956,7 @@ footer .line,
   .preview {
     min-height: 215px;
   }
-  .preview > div {
+  .preview > div:not([hidden]) {
     grid-template-columns: 34% 1fr;
     padding: 24px 5% 65px;
     gap: 5%;
@@ -1054,7 +1054,7 @@ footer .line,
   }
 }
 @media (max-width: 420px) {
-  .skills button {
+  .skills :is(button, a) {
     grid-template-columns: 9% 1fr;
     gap: 6px;
   }
@@ -1119,7 +1119,7 @@ header:not(.compact):before {
   position: absolute;
   inset: 0 0 -15%;
   z-index: -1;
-  background: linear-gradient(#ab3107bd, #a92b04b8 47%, transparent);
+  background: linear-gradient(#da4810a6, #b72e03bc 35% 49%, transparent 92%);
 }
 @media (min-width: 761px) and (max-width: 960px) {
   .step svg {
@@ -1131,7 +1131,7 @@ header:not(.compact):before {
   }
 }
 @media (max-width: 420px) {
-  .skills button {
+  .skills :is(button, a) {
     grid-template-columns: 9% minmax(0, 1fr);
   }
 }
@@ -1346,7 +1346,7 @@ dialog,
 }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   /* Keep letters below the crop before the observer's first callback. */
-  .wordmark:not(.arrived) span {
+  .wordmark.pending:not(.arrived) span {
     transform: translate3d(0, 108%, 0);
   }
   .wordmark.arrived span {
@@ -1376,5 +1376,34 @@ dialog,
     max-height: calc(100dvh - 95px);
     overflow-y: auto;
     overscroll-behavior: contain none;
+  }
+}
+
+/* These links work before enhancement, including when the module fails. */
+.nav-fallback,
+html:not(.enhanced)
+  :is(.menu, .fish-toggle, .email button, .replay, .scenes, .film span) {
+  display: none;
+}
+html:not(.enhanced) .preview {
+  background: #ffc077;
+}
+html:not(.enhanced) .film {
+  pointer-events: none;
+}
+html:not(.enhanced) .example[hidden] {
+  display: block;
+  margin-top: 2em;
+}
+@media (max-width: 760px) {
+  html:not(.enhanced) .nav-fallback {
+    display: block;
+  }
+  html:not(.enhanced) nav:target {
+    display: grid;
+    gap: 0;
+    max-height: calc(100dvh - 95px);
+    overflow: auto;
+    overscroll-behavior-y: none;
   }
 }

@@ -16,12 +16,18 @@ function staticFiles(directory) {
   });
 }
 const compress = compression();
-export function createServer(directory = "./dist") {
+export function createServer(
+  directory = "./dist",
+  { production = process.env.NODE_ENV === "production" } = {},
+) {
   const serve = staticFiles(directory);
   return http.createServer((req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    const host = req.headers.host?.split(":")[0].toLowerCase();
+    if (!production || host?.endsWith(".trycloudflare.com")) {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    }
     res.setHeader(
       "Content-Security-Policy",
       "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",

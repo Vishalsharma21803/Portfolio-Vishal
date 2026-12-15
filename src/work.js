@@ -1,59 +1,38 @@
 import "./work.css";
-import { work, pathFor } from "./projects.js";
 export function initWork() {
-  const arrow =
-    '<svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>';
-  const mockups = {
-    deploy: `<img loading="lazy" alt="" src="/deployment-engine.webp"><div class="pipeline-strip"><span>Build</span><i></i><span>Test</span><i></i><span>Deploy</span></div>`,
-    rewards: `<img loading="lazy" src="/shoe.webp" alt=""><div class="balance"><b>✳</b><span>Rewards balance<strong>2,450 pts</strong></span></div><div class="earned"><b>✓</b><span>Purchase confirmed<strong>+250 points</strong></span></div>`,
-    cook: `<img loading="lazy" src="/pasta.webp" alt=""><div class="recipe"><strong>CookEasy</strong><span>♡ Save</span></div><div class="pasta">Rigatoni alla vodka<span>25 min　·　Serves 2</span></div>`,
-    records: `<div class="folder"><div class="sheet"><small>ACCOUNTING　 /　 WORKSPACE</small><strong>Filing overview</strong><div class="donut"></div>${["Filed", "In review", "Pending"].map((name, i) => `<div class="file-row"><i></i>${name}<b>${[68, 20, 12][i]}%</b></div>`).join("")}</div><div class="tab">✳　Records</div></div>`,
-  };
-  const cover = (p) =>
-    p.art
-      ? `<div class="cover ${p.art}" aria-hidden="true">${mockups[p.art]}</div>`
-      : "";
-  const tags = (p) =>
-    `<div class="tags">${p.tech.map((t) => `<span>${t}</span>`).join("")}</div>`;
   const stack = document.querySelector(".projects");
-  stack.innerHTML = work
-    .filter((p) => p.art)
-    .map(
-      (p, i) => `<div class="slide">
-<div class="project ${i % 2 ? "dark" : ""}">
-<div class="description">
- <div class="line">0${i + 1} / 04<span>${p.category}</span></div>
- <div><h3>${p.title}</h3><small>${p.role} · ${p.year}</small><p>${p.desc}</p>${tags(p)}</div>
- <div class="result"><div><strong>${p.number}</strong><small>${p.unit}</small></div>
- <span class="action" aria-hidden="true">View case study ${arrow}</span></div>
-</div>
-${cover(p)}
-<a class="case-link" href="${pathFor(p)}" aria-label="View case study for ${p.title}"></a>
-</div></div>`,
-    )
-    .join("");
-
-  const dialog = document.querySelector("dialog"),
-    article = dialog.querySelector("article");
-  function show(content) {
-    article.innerHTML = content;
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    article.querySelector("h2").focus({ preventScroll: true });
+  const dialog = document.querySelector("dialog");
+  const trigger = document.querySelector("#all");
+  const article = document.querySelector("#project-list");
+  if (typeof dialog.showModal === "function") {
+    dialog.append(article);
+    trigger.setAttribute("aria-haspopup", "dialog");
+    function openIndex() {
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      article.querySelector("h2").focus({ preventScroll: true });
+    }
+    trigger.onclick = (event) => {
+      event.preventDefault();
+      openIndex();
+    };
+    const isIndex = () => ["#all", "#project-list"].includes(location.hash);
+    if (isIndex()) openIndex();
+    window.addEventListener("hashchange", () => {
+      if (isIndex()) openIndex();
+      else if (dialog.open) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      if (isIndex()) {
+        history.replaceState(
+          history.state,
+          "",
+          location.pathname + location.search,
+        );
+        trigger.focus();
+      }
+    });
   }
-  function index() {
-    show(
-      `<h2 id="project-name" tabindex="-1">All projects</h2>` +
-        work
-          .map(
-            (p, i) =>
-              `<a class="index-row" href="${pathFor(p)}"><small>0${i + 1}</small>${p.title}<small>${p.year}</small>${arrow}</a>`,
-          )
-          .join(""),
-    );
-  }
-  document.querySelector("#all").onclick = index;
-  if (location.hash === "#all") index();
   dialog.addEventListener("click", (e) => {
     if (e.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
@@ -82,6 +61,7 @@ ${cover(p)}
               { translate: "0 0", opacity: 1 },
             ],
             {
+              id: "portfolio-entrance",
               duration: 620,
               delay: i * 80,
               easing: "cubic-bezier(.2,.8,.25,1)",

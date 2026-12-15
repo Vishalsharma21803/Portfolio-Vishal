@@ -20,17 +20,31 @@ if (document.querySelector(".hero")) {
   );
 }
 const menu = select(".menu");
+const nav = select("nav");
+const mobile = matchMedia("(max-width: 760px)");
+// Keep the links immediately after the mobile trigger in keyboard order.
+function placeMenu() {
+  setMenu(false);
+  if (mobile.matches) menu.after(nav);
+  else select(".resume").before(nav);
+}
+placeMenu();
+mobile.addEventListener("change", placeMenu);
 function setMenu(open) {
-  select("nav").classList.toggle("open", open);
+  nav.classList.toggle("open", open);
   menu.setAttribute("aria-expanded", open);
   menu.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }
-menu.onclick = () => setMenu(!select("nav").classList.contains("open"));
+menu.onclick = (event) => {
+  const open = !nav.classList.contains("open");
+  setMenu(open);
+  if (open && event.detail === 0) nav.querySelector("a").focus();
+};
 document.addEventListener("click", (e) => {
   if (!menu.contains(e.target)) setMenu(false);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && select("nav").classList.contains("open")) {
+  if (e.key === "Escape" && nav.classList.contains("open")) {
     setMenu(false);
     menu.focus();
   }
@@ -125,6 +139,7 @@ if (opening) {
 
 const word = select(".wordmark");
 const letters = Array.from(word.children);
+word.classList.add("pending");
 const revealName = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
   revealName.disconnect();
@@ -136,13 +151,14 @@ const revealName = new IntersectionObserver(([entry]) => {
   );
 });
 revealName.observe(word);
+document.documentElement.classList.add("enhanced");
 
 function initWeights() {
   const base = Number(getComputedStyle(word).fontWeight);
   const weights = letters.map(() => base);
   let bounds, centers, position, frame, last;
   window.addEventListener("resize", () => {
-    bounds = null;
+    bounds = centers = null;
   });
   function paint(now) {
     frame = null;

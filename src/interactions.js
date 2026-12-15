@@ -1,27 +1,5 @@
-import {
-  siReact,
-  siTypescript,
-  siNodedotjs,
-  siPostgresql,
-  siMongodb,
-  siDocker,
-  siGit,
-  siFirebase,
-} from "simple-icons";
 import "./studio.css";
 import "./printer.css";
-const stackIcons = [
-  siReact,
-  siTypescript,
-  siNodedotjs,
-  siPostgresql,
-  siMongodb,
-  siFirebase,
-  siDocker,
-  siGit,
-];
-const icon = (item) =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#${item.hex}" d="${item.path}"/></svg>`;
 const local = document.querySelector(".local time");
 const india = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Kolkata",
@@ -38,69 +16,32 @@ setInterval(updateTime, 10000);
 
 export function initHome() {
   const get = (s) => document.querySelector(s);
-  get(".tools").innerHTML = stackIcons
-    .map((item) => `<span>${icon(item)}${item.title}</span>`)
-    .join("");
-  const services = [
-    [
-      "Frontend",
-      "Responsive sites, dashboards and admin tools.",
-      "I built the React portal that lets a team add stores to a live shopping app.",
-      "#ffc077",
-      null,
-    ],
-    [
-      "Backend",
-      "REST APIs, real-time updates and serverless functions.",
-      "I streamed release updates to a dashboard with Node.js and WebSockets.",
-      "#cced95",
-      siNodedotjs,
-    ],
-    [
-      "Databases",
-      "Data models, search and role-based access.",
-      "I designed the MongoDB models for 100+ recipes, comments and favorites.",
-      "#ffb7a0",
-      siMongodb,
-    ],
-    [
-      "Cloud & CI/CD",
-      "Containers, pipelines and production releases.",
-      "I deployed four services together on Linode using Docker Compose.",
-      "#afdaff",
-      siDocker,
-    ],
-    [
-      "Developer tools",
-      "Internal workflows, logging and automation.",
-      "I built a single place to check deployment logs for more than ten projects.",
-      "#d3c5ff",
-      siGit,
-    ],
-  ];
   const preview = get(".preview");
-  const buttons = services.map(([title, desc], i) => {
-    const b = document.createElement("button");
-    b.innerHTML = `<small>0${i + 1}</small><strong>${title}</strong><span>${desc}</span>`;
-    b.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse") show(i);
-    });
-    b.onfocus = () => show(i);
-    b.onclick = () => {
-      show(i);
-      if (innerWidth <= 760) preview.scrollIntoView({ block: "nearest" });
-    };
-    get(".skills").append(b);
-    return b;
-  });
+  const panels = Array.from(preview.children);
+  const buttons = Array.from(
+    document.querySelectorAll(".skills a"),
+    (link, i) => {
+      const b = document.createElement("button");
+      b.append(...link.childNodes);
+      link.replaceWith(b);
+      b.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") show(i);
+      });
+      b.onfocus = () => show(i);
+      b.onclick = () => {
+        show(i);
+        if (innerWidth <= 760) preview.scrollIntoView({ block: "nearest" });
+      };
+      return b;
+    },
+  );
   let active;
   function show(i) {
     if (active === i) return;
     active = i;
-    const [, , text, bg, item] = services[i];
+    panels.forEach((panel, n) => (panel.hidden = i !== n));
     buttons.forEach((b, n) => b.setAttribute("aria-pressed", i === n));
-    preview.style.backgroundColor = bg;
-    preview.innerHTML = `<div>${item ? '<div class="tile">' + icon(item) + "</div>" : '<img loading="lazy" src="/computer.webp" alt="">'}<p>${text}</p><span class="line">0${i + 1} / 05</span></div>`;
+    preview.style.backgroundColor = panels[i].dataset.bg;
   }
   show(0);
   const header = get("header");
@@ -192,10 +133,13 @@ export function initHome() {
     video = get(".film video");
   let playing = false,
     inView = false;
+  // A pending play() can reject after a pause, visibility change or newer play.
+  let request = 0;
   function syncVideo() {
+    const current = ++request;
     if (playing && inView && !document.hidden)
       video.play().catch(() => {
-        if (video.error) {
+        if (current === request) {
           playing = false;
           syncVideo();
         }
@@ -209,6 +153,11 @@ export function initHome() {
     film.querySelector("i").textContent = playing ? "Ⅱ" : "▶";
     film.querySelector("b").textContent = playing ? "Pause clip" : "Play clip";
   }
+  video.addEventListener("error", () => {
+    playing = false;
+    syncVideo();
+  });
+  film.disabled = false;
   film.onclick = () => {
     playing = !playing;
     syncVideo();

@@ -8,15 +8,16 @@ import AxeBuilder from "@axe-core/playwright";
 
 const server = createServer("./.test-dist");
 let url, browser;
+const browserPath =
+  process.env.CHROME_PATH ||
+  (existsSync("/opt/google/chrome/chrome")
+    ? "/opt/google/chrome/chrome"
+    : undefined);
 before(async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   url = "http://127.0.0.1:" + server.address().port;
   browser = await chromium.launch({
-    executablePath:
-      process.env.CHROME_PATH ||
-      (existsSync("/opt/google/chrome/chrome")
-        ? "/opt/google/chrome/chrome"
-        : undefined),
+    executablePath: browserPath,
     args: ["--enable-unsafe-swiftshader"],
   });
 });
@@ -165,9 +166,12 @@ test("the contact printer feeds once, replays on tap or keyboard and stops with 
     el.scrollIntoView({ block: "center", behavior: "instant" }),
   );
   await page.waitForSelector(".contact-printer.printing");
-  const during = await printer.boundingBox();
+  // A translating parent introduces fractional rounding in getBoundingClientRect.
+  // Compare the actual layout height before and after the feed.
+  const height = () => printer.evaluate((el) => getComputedStyle(el).height);
+  const during = await height();
   await idle.waitFor();
-  assert.equal((await printer.boundingBox()).height, during.height);
+  assert.equal(await height(), during);
   const box = await page.locator(".printer-body").boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 3);
   await page.waitForSelector(".contact-printer.printing");
@@ -298,6 +302,12 @@ test("responsive layout and accessibility", async (t) => {
     });
     assert.deepEqual(issues, [], width + "px " + issues);
   }
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await checkAccessibility(page);
+  }
+});
+async function checkAccessibility(page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -305,7 +315,7 @@ test("responsive layout and accessibility", async (t) => {
     violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
     [],
   );
-});
+}
 
 test("services with hover and keyboard, project index and résumé links", async (t) => {
   const page = await visit(t, { reducedMotion: "reduce" });
@@ -453,14 +463,9 @@ test("case studies open directly, switch examples and fit phone, tablet and desk
         assert.deepEqual(issues, [], link + " at " + width + "px " + issues);
       }
     }
-    if (i === 0) {
-      const result = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
-      assert.deepEqual(
-        result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-        [],
-      );
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await checkAccessibility(page);
     }
   }
 });
@@ -714,4 +719,226 @@ test("vertical overscroll is disabled without blocking normal page, menu or dial
         ) < 2,
     ),
   );
+});
+
+test("keyboard menu follows document order on home and case studies", async (t) => {
+  const page = await visit(t, {
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  for (const path of ["/", "/works/cookeasy/"]) {
+    await page.goto(url + path);
+    await page.locator(".menu").press("Enter");
+    const focused = () =>
+      page.evaluate(() => document.activeElement.textContent.trim());
+    assert.equal(await focused(), "Work");
+    await page.keyboard.press("Tab");
+    assert.equal(await focused(), "Services");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await focused(), "Work");
+    await page.keyboard.press("Shift+Tab");
+    assert.ok(await page.locator(".menu:focus").count());
+    await page.keyboard.press("Tab");
+    assert.equal(await focused(), "Work");
+    await page.keyboard.press("Escape");
+    assert.ok(await page.locator(".menu:focus").count());
+    assert.equal(await page.isVisible("nav"), false);
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(url + "/#work");
+  }
+});
+
+test("all projects clears only the dialog hash and restores focus", async (t) => {
+  const page = await visit(t, { reducedMotion: "reduce" });
+  await page.goto(url + "/?ref=case#all");
+  await page.waitForSelector("dialog[open]");
+  await page.keyboard.press("Escape");
+  await page.waitForURL(url + "/?ref=case");
+  await page.waitForSelector("#all:focus");
+  await page.reload();
+  assert.equal(await page.isVisible("dialog"), false);
+  await page.goto(url + "/#work");
+  await page.click("#all");
+  await page.click("dialog .close");
+  assert.equal(new URL(page.url()).hash, "#work");
+});
+
+test("a blocked module leaves usable navigation, projects, services and contact", async (t) => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 } });
+  await page.route("**/*.js", (r) => r.abort());
+  await page.reload();
+  await page.waitForSelector(".opening", { state: "hidden" });
+  assert.equal(await page.locator(".project .case-link").count(), 4);
+  assert.equal(await page.locator(".skills a").count(), 5);
+  assert.equal(await page.locator(".tools span").count(), 8);
+  assert.equal(
+    await page
+      .locator(".wordmark span")
+      .first()
+      .evaluate((el) => getComputedStyle(el).transform),
+    "none",
+  );
+  assert.equal(
+    await page.getAttribute(".invitation a", "href"),
+    "mailto:" + (await page.innerText(".email a")),
+  );
+  await page.click("header > .nav-fallback");
+  await page.click('nav [href="#work"]');
+  await page.click("#all");
+  await page.waitForSelector("#project-list .index-row");
+  assert.equal(await page.locator(".index-row:visible").count(), 7);
+  await page.locator(".index-row").first().click();
+  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+  await page.click(".case-start a");
+  await page.waitForSelector("#project-list .index-row");
+  await page.locator(".skills a").first().click();
+  assert.equal(await page.innerText("h1"), "Shopping Rewards");
+});
+
+test("rejected playback resets the label and a stale rejection cannot cancel a retry", async (t) => {
+  const page = await visit(t, { reducedMotion: "reduce" });
+  await page.evaluate(() => {
+    const video = document.querySelector("video");
+    video.play = () =>
+      Promise.reject(new DOMException("Denied", "NotAllowedError"));
+  });
+  await page.click(".film");
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".film").getAttribute("aria-pressed") === "false",
+  );
+  assert.equal(
+    await page.getAttribute(".film", "aria-label"),
+    "Play clip of Vishal",
+  );
+  assert.equal(await page.innerText(".film b"), "Play clip");
+  await page.evaluate(() => {
+    const video = document.querySelector("video");
+    const toggle = document.querySelector(".film");
+    let fail;
+    video.play = () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      });
+    toggle.click();
+    toggle.click();
+    delete video.play;
+    toggle.click();
+    fail(new DOMException("Interrupted", "AbortError"));
+  });
+  await page.waitForFunction(
+    () => document.querySelector("video").currentTime > 0.1,
+  );
+  assert.equal(await page.getAttribute(".film", "aria-pressed"), "true");
+});
+
+test("enabling reduced motion immediately cancels active story entrances", async (t) => {
+  const page = await visit(t);
+  await page.goto(url + "/works/deployment-control-center/");
+  await page.waitForFunction(
+    () =>
+      document.querySelector("h1").getAnimations({ subtree: true }).length > 0,
+  );
+  // Hold the animations so the assertion cannot pass by waiting out the duration.
+  await page.evaluate(() =>
+    document
+      .querySelector("h1")
+      .getAnimations({ subtree: true })
+      .forEach((a) => a.pause()),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(
+    () =>
+      document.querySelector("h1").getAnimations({ subtree: true }).length ===
+      0,
+  );
+  assert.ok(
+    await page
+      .locator(".lift-word")
+      .evaluateAll((els) =>
+        els.every((el) => getComputedStyle(el).opacity === "1"),
+      ),
+  );
+});
+
+test("short screens keep the work button clickable across its width", async (t) => {
+  const page = await visit(t, { reducedMotion: "reduce" });
+  for (const width of [320, 360, 375, 390, 430, 460, 568]) {
+    await page.setViewportSize({ width, height: 320 });
+    await page.locator(".cta").scrollIntoViewIfNeeded();
+    assert.ok(
+      await page.locator(".cta").evaluate((a) => {
+        const box = a.getBoundingClientRect();
+        return [box.x + 10, box.right - 20, box.right - 5].every((x) =>
+          a.contains(document.elementFromPoint(x, box.y + box.height / 2)),
+        );
+      }),
+      width + "px button",
+    );
+    await page.locator(".cta").click();
+    assert.equal(new URL(page.url()).hash, "#work");
+    await page.goto(url + "/#home");
+  }
+});
+
+test("20px minimum font size preserves the header and receipt", async (t) => {
+  const big = await chromium.launch({
+    executablePath: browserPath,
+    args: ["--blink-settings=minimumFontSize=20"],
+  });
+  t.after(() => big.close());
+  const page = await big.newPage({ reducedMotion: "reduce" });
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [761, 1024],
+    [768, 1024],
+    [844, 390],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const selector of ["#home", "#contact"]) {
+      await page.locator(selector).evaluate((el) => el.scrollIntoView());
+      await page.waitForFunction(
+        (compact) =>
+          document.querySelector("header").classList.contains("compact") ===
+          compact,
+        selector === "#contact",
+      );
+      const issues = await page.evaluate(() => {
+        const result = [];
+        const boxes = [
+          ...document.querySelectorAll(".brand, nav, .resume, .menu"),
+        ]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width);
+        for (const [i, b] of boxes.entries()) {
+          if (b.x < 0 || b.right > innerWidth || b.x < boxes[i - 1]?.right)
+            result.push("navigation");
+        }
+        const paper = document.querySelector(".receipt");
+        if (paper.scrollWidth > paper.clientWidth + 1) result.push("receipt");
+        return result;
+      });
+      assert.deepEqual(issues, [], width + " " + selector);
+    }
+  }
+});
+
+test("preview pages discourage indexing, production pages permit it", async (t) => {
+  for (const production of [true, false]) {
+    const instance = createServer("./.test-dist", { production });
+    await new Promise((resolve) => instance.listen(0, "127.0.0.1", resolve));
+    t.after(() => instance.close());
+    const res = await fetch("http://127.0.0.1:" + instance.address().port, {
+      method: "HEAD",
+    });
+    assert.equal(
+      res.headers.get("x-robots-tag"),
+      production ? null : "noindex, nofollow",
+    );
+  }
 });
