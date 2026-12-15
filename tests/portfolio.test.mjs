@@ -295,3 +295,26 @@ test("keyboard users can return to an earlier pinned card", async (t) => {
     }),
   );
 });
+
+test("the project artwork opens the correct story on touch screens", async (t) => {
+  const page = await visit(t, {
+    viewport: { width: 375, height: 720 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const cover = page.locator(".project .rewards");
+  await cover.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const box = await cover.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForSelector("dialog[open]");
+  assert.equal(await page.innerText("#project-name"), "Shopping Rewards");
+  assert.ok(
+    await page
+      .locator("dialog")
+      .evaluate((el) => el.clientWidth >= el.scrollWidth),
+  );
+  await page.tap(".close");
+  assert.equal(await page.isVisible("dialog"), false);
+});

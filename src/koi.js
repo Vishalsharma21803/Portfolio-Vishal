@@ -86,6 +86,7 @@ function companion() {
     heading = 0,
     phase = 0,
     last,
+    lastMove = 0,
     frameId,
     burst = -1,
     travelling = false;
@@ -108,8 +109,9 @@ function companion() {
       sync();
     };
   function swim(time) {
-    const dt = Math.min(0.048, (time - last) / 1000);
+    const dt = Math.max(0, Math.min(0.048, (time - last) / 1000));
     last = time;
+    canvas.classList.toggle("resting", time - lastMove > 1950);
     const dx = tx - x,
       dy = ty - y,
       d = Math.hypot(dx, dy);
@@ -161,6 +163,7 @@ function companion() {
       }
       tx = e.clientX;
       ty = e.clientY;
+      lastMove = performance.now();
       if (frameId == null) {
         heading = tx < innerWidth / 2 ? Math.PI : 0;
         x = tx - 88 * Math.cos(heading);
@@ -173,6 +176,7 @@ function companion() {
     { passive: true },
   );
   document.addEventListener("pointerdown", () => {
+    lastMove = performance.now();
     burst = 0;
   });
   document.addEventListener("pointerleave", stop);

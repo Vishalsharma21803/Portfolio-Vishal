@@ -96,7 +96,11 @@ const buttons = services.map(([title, desc], i) => {
   b.addEventListener("pointerenter", (e) => {
     if (e.pointerType === "mouse") show(i);
   });
-  b.onfocus = b.onclick = () => show(i);
+  b.onfocus = () => show(i);
+  b.onclick = () => {
+    show(i);
+    if (innerWidth <= 760) preview.scrollIntoView({ block: "nearest" });
+  };
   get(".skills").append(b);
   return b;
 });
@@ -123,17 +127,18 @@ const slides = Array.from(document.querySelectorAll(".slide"));
 const stack = get(".projects");
 const phrases = Array.from(document.querySelectorAll(".flow-text"), (el) => {
   el.innerHTML = el.textContent
-    .split(" ")
+    .trim()
+    .split(/\s+/)
     .map((word) => `<span>${word}</span>`)
     .join(" ");
   return { el, count: -1 };
 });
 let pending = false,
-  pin = false;
+  pin = false,
+  heights = [];
 function resize() {
-  pin =
-    media.matches &&
-    slides.every((slide) => slide.offsetHeight <= innerHeight - 104);
+  heights = slides.map((slide) => slide.offsetHeight);
+  pin = media.matches && heights.every((height) => height <= innerHeight - 104);
   slides.forEach((slide) => slide.classList.toggle("pinned", pin));
   queue();
 }
@@ -165,10 +170,7 @@ function paint() {
   header.classList.toggle("compact", scrollY > 95);
   slides.slice(0, -1).forEach((slide, i) => {
     const value = pin
-      ? Math.max(
-          0,
-          Math.min(1, (innerHeight - tops[i + 1]) / (innerHeight - 84)),
-        )
+      ? Math.max(0, Math.min(1, (heights[i] + 84 - tops[i + 1]) / heights[i]))
       : 0;
     if (slide.style.getPropertyValue("--cover") !== String(value))
       slide.style.setProperty("--cover", value);
