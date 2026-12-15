@@ -1,3 +1,4 @@
+import "./koi.js";
 import "./interactions.js";
 const projects = [
   {

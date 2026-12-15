@@ -834,3 +834,13 @@ article strong {
     padding-top: 9vw;
   }
 }
+.companion {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 112px;
+  height: 112px;
+  z-index: 999;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 2px 2px #20100947);
+}
