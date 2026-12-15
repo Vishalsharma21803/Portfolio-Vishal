@@ -16,25 +16,35 @@ page.on("console", (msg) => {
   if (msg.type() === "error") console.log(msg.text());
 });
 await page.goto("http://127.0.0.1:" + server.address().port);
-for (const id of ["home", "about", "video"]) {
-  if (id === "video") await page.click(".badge");
+for (const id of ["home", "work", "video", "contact"]) {
+  if (id === "video") await page.click(".film");
   else
     await page.evaluate(
       (id) =>
         document.getElementById(id).scrollIntoView({ behavior: "instant" }),
       id,
     );
-  if (id === "about") await page.waitForSelector(".badge.ready");
   await page.waitForTimeout(800);
   console.log(
     id,
     await page.evaluate(
-      () =>
+      (section) =>
         new Promise((resolve) => {
           let start, last;
+          const y = scrollY;
           const times = [];
           requestAnimationFrame(function tick(now) {
             start ??= now;
+            const t = (now - start) / 1000;
+            document.dispatchEvent(
+              new PointerEvent("pointermove", {
+                pointerType: "mouse",
+                clientX: 680 + 440 * Math.sin(t * 4),
+                clientY: 380 + 190 * Math.cos(t * 6),
+              }),
+            );
+            if (section === "work")
+              scrollTo({ top: y + 900 * t, behavior: "instant" });
             if (last) times.push(now - last);
             last = now;
             if (now - start < 1600) requestAnimationFrame(tick);
@@ -48,6 +58,7 @@ for (const id of ["home", "about", "video"]) {
             }
           });
         }),
+      id,
     ),
   );
 }

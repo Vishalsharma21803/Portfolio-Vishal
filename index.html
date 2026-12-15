@@ -61,28 +61,29 @@
       </symbol>
     </svg>
     <a class="skip" href="#work">Skip to work</a>
+    <header>
+      <a class="logo" href="#home" aria-label="VS. — Vishal Sharma home"
+        >VS<span>.</span></a
+      >
+      <nav id="navigation" aria-label="Main">
+        <a href="#work">Work</a><a href="#services">Services</a
+        ><a href="#process">Process</a><a href="#about">About</a
+        ><a href="#contact">Contact</a>
+      </nav>
+      <a class="resume pill" href="/Vishal-Sharma-Resume.pdf" download
+        >Resume <svg class="icon"><use href="#download" /></svg
+      ></a>
+      <button
+        class="menu"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="navigation"
+      >
+        <span></span><span></span>
+      </button>
+    </header>
     <main>
       <section class="hero orange" id="home" aria-label="Introduction">
-        <header>
-          <a class="logo" href="#home" aria-label="VS. — Vishal Sharma home"
-            >VS<span>.</span></a
-          >
-          <nav id="navigation" aria-label="Main">
-            <a href="#work">Work</a><a href="#about">About</a
-            ><a href="#experience">Experience</a><a href="#contact">Contact</a>
-          </nav>
-          <a class="resume pill" href="/Vishal-Sharma-Resume.pdf" download
-            >Resume <svg class="icon"><use href="#download" /></svg
-          ></a>
-          <button
-            class="menu"
-            aria-label="Open menu"
-            aria-expanded="false"
-            aria-controls="navigation"
-          >
-            <span></span><span></span>
-          </button>
-        </header>
         <h1>
           <span class="sr">Vishal Sharma</span>
           <svg
@@ -219,295 +220,388 @@
           ></a>
         </div>
       </section>
-
-      <section
-        class="toolkit section"
-        id="toolkit"
-        aria-labelledby="tool-heading"
-      >
-        <div class="desk-copy reveal">
-          <div class="kicker"><span>&lt;/&gt;</span>My toolkit</div>
-          <h2 id="tool-heading">
-            From the first<br />click to the<br />
-            <em
-              >final deploy.<svg
-                aria-hidden="true"
-                viewBox="0 0 360 28"
-                preserveAspectRatio="none"
-              >
-                <path d="M6 21Q148 -2 353 12Q200 10 80 24" /></svg
-            ></em>
-          </h2>
-          <div class="tool-switch" role="group" aria-label="Explore my skills">
-            <button aria-pressed="true">Frontend</button
-            ><button aria-pressed="false">Backend</button
-            ><button aria-pressed="false">Cloud &amp; DevOps</button>
+      <section class="band statement" id="intro" aria-label="What I build">
+        <h2 class="flow-text">
+          I build the screens people use, the APIs behind them, and the tools
+          that keep them running.
+        </h2>
+        <div class="tools" aria-label="Technologies"></div>
+        <div class="columns reveal">
+          <div>
+            <h3>What I do</h3>
+            <p>
+              I’m Vishal Sharma, a software engineer at Sifars in India. I work
+              across React, Node.js and cloud infrastructure.
+            </p>
+            <a class="under" href="#about">About me ↘</a>
           </div>
-          <div class="tool-list" aria-live="polite"></div>
-        </div>
-        <div class="desktop-art reveal">
-          <div class="orbit"></div>
-          <img
-            src="/computer.webp"
-            alt="Smiling orange retro desktop computer"
-            width="1024"
-            height="1100"
-            loading="lazy"
-          />
-          <span class="spark a">✦</span><span class="spark b">✦</span>
-          <span class="float-icon one"></span
-          ><span class="float-icon two"></span>
+          <div>
+            <h3>Who I work with</h3>
+            <p>
+              Product teams adding features to live apps, and people who spend
+              too much of their day jumping between spreadsheets and dashboards.
+            </p>
+          </div>
+          <div>
+            <h3>What you get</h3>
+            <p>
+              A working product, from the first prototype to production. I build
+              the interface, connect the data and set up the release pipeline.
+            </p>
+          </div>
         </div>
       </section>
-      <section class="work section" id="work" aria-labelledby="work-heading">
-        <div class="work-title reveal">
-          <h2 id="work-heading">Selected work<span>.</span></h2>
-          <span class="sketch"
-            >A few favorites<svg viewBox="0 0 76 62" aria-hidden="true">
-              <path d="M2 3Q55 2 60 54L43 38M60 55 72 34" /></svg
-          ></span>
+      <section class="band" id="work">
+        <div class="lead reveal">
+          <div>
+            <h2>Selected work<sup>(04)</sup></h2>
+            <p>
+              Four projects, from a live deployment dashboard to a recipe book.
+            </p>
+          </div>
+          <button class="action dark" id="all">
+            All 7 projects <svg class="icon"><use href="#diagonal" /></svg>
+          </button>
         </div>
         <div class="projects"></div>
       </section>
-      <section class="about section" id="about" aria-labelledby="about-heading">
-        <div class="lanyard">
-          <button class="badge" aria-pressed="false">
-            <span class="sr"
-              >Vishal Sharma, Software Engineer. Flip the ID card to see a short
-              portrait video</span
-            >
-            <span class="fallback" aria-hidden="true"
-              ><img src="/profile.webp" alt="Vishal Sharma" /><strong
-                >Vishal Sharma</strong
-              >
-              Software Engineer</span
-            >
-            <video
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-hidden="true"
-              src="/turn.mp4"
-              poster="/profile.webp"
-            ></video>
-          </button>
-
-          <svg class="scribbles" viewBox="0 0 420 420" aria-hidden="true">
-            <path
-              d="M74 60 47 25M53 79 10 71M91 42 86 14 M331 354c49 27 76 -7 53 -10 -24 -3 -6 51 30 38"
-            />
-            <path
-              d="M380 60Q380 84 404 88Q381 89 377 116Q375 90 351 88Q376 85 380 60Z"
-            />
-          </svg>
-          <span class="tip">Drag or tap to flip!</span>
+      <section class="band" id="services">
+        <div class="lead reveal">
+          <h2>Five things I do well</h2>
+          <p>Pick a skill to see where I’ve used it.</p>
         </div>
-
-        <div class="bio reveal">
-          <div class="kicker"><span>✳</span>About me</div>
-          <h2 id="about-heading">
-            Hey, I’m<br />
-            Vishal Sharma<span>.</span>
+        <div class="services reveal">
+          <div class="skills"></div>
+          <div class="preview" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="band" id="process">
+        <div class="lead reveal">
+          <h2>From idea to launch</h2>
+          <p>
+            How I take a feature from a conversation to the first real user.
+          </p>
+        </div>
+        <div class="steps">
+          <div class="step photo reveal">
+            <img loading="lazy" src="/sketch.webp" alt="" />
+            <div class="line">01<span>Discovery</span></div>
+            <h3>Map it out</h3>
+            <p>
+              I walk through the task with the people doing it and sketch where
+              the software can help.
+            </p>
+          </div>
+          <div class="step dark reveal">
+            <div class="line">02<span>Prototype</span></div>
+            <svg
+              aria-hidden="true"
+              class="orbit"
+              viewBox="-100 -100 200 200"
+            ></svg>
+            <h3>Test the idea</h3>
+            <p>
+              I build a small demo to answer the hardest question before
+              committing to a design.
+            </p>
+          </div>
+          <div class="step paper reveal">
+            <div class="line">03<span>Development</span></div>
+            <svg class="circuit" aria-hidden="true" viewBox="0 0 200 136">
+              <defs>
+                <pattern
+                  id="dots"
+                  width="22"
+                  height="22"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <circle cx="11" cy="11" r="2" fill="#aba59e" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#dots)" />
+              <path
+                pathLength="1"
+                d="M11 99H44Q55 99 55 88V44Q55 33 66 33H88Q99 33 99 44V88Q99 99 110 99H132Q143 99 143 88V66Q143 55 154 55H187"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="5"
+              />
+            </svg>
+            <h3>Build together</h3>
+            <p>
+              I connect the interface to real data, test edge cases and share
+              small changes for review.
+            </p>
+          </div>
+          <div class="step photo reveal">
+            <img loading="lazy" src="/release.webp" alt="" />
+            <div class="line">04<span>Production</span></div>
+            <h3>Ship &amp; refine</h3>
+            <p>
+              I automate the rollout, check the live logs and follow the same
+              path a new user would.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="about" class="band about">
+        <button
+          class="film reveal"
+          aria-pressed="false"
+          aria-label="Play clip of Vishal"
+        >
+          <img
+            src="/vishal.webp"
+            alt="Vishal Sharma in his teal varsity jacket"
+            loading="lazy"
+          />
+          <video
+            muted
+            playsinline
+            loop
+            preload="none"
+            src="/turn.mp4"
+            aria-hidden="true"
+          ></video>
+          <span><i>▶</i> <b>Play clip</b></span>
+        </button>
+        <div class="bio">
+          <svg class="kite" viewBox="0 0 170 160" aria-hidden="true">
+            <path
+              d="M0 155Q132 161 115 53"
+              stroke="currentColor"
+              stroke-width="1.3"
+              fill="none"
+            />
+            <g transform="rotate(23 115 53)">
+              <path fill="#ff521c" d="M115 5L162 49 115 103 68 49Z" />
+              <path fill="#ffb33e" d="M115 5V103L68 49ZM115 97L99 113H131Z" />
+              <path
+                fill="none"
+                stroke="#472416"
+                d="M115 5V103M68 49Q115 14 162 49"
+              />
+            </g>
+          </svg>
+          <h2 class="flow-text">
+            I’m Vishal. I like finding the part of someone’s day they wish they
+            could skip.
           </h2>
           <p>
-            I’m a software engineer at <strong>Sifars</strong> in India. I build
-            the tools people use to get their work done.
+            At Sifars, that meant turning three separate deployment checks into
+            one screen. For a shopping app, it meant letting the team add a
+            store without waiting for a developer.
           </p>
           <p>
-            My favorite kind of fix? Turning a request that used to take a
-            developer into something anyone on the team can do. That’s how a
-            shopping app grew from 3 stores to 24.
-          </p>
-          <div class="numbers">
-            <a
-              href="https://leetcode.com/u/vishal2003ggg/"
-              target="_blank"
-              rel="noopener"
-              ><b>400<span>+</span></b> Coding problems solved</a
+            My first software internship was at Macbease, building tools for
+            college communities. Outside work, I’ve solved 400+ problems on
+            <a class="under" href="https://leetcode.com/u/vishal2003ggg/"
+              >LeetCode</a
             >
+            and
+            <a
+              class="under"
+              href="https://www.geeksforgeeks.org/profile/vishal23s8v/"
+              >GeeksforGeeks</a
+            >.
+          </p>
+        </div>
+      </section>
+      <section id="experience" class="band">
+        <div class="lead reveal">
+          <h2>My résumé</h2>
+          <p>Experience, education and the tools I use, all on one page.</p>
+        </div>
+        <div class="cv reveal">
+          <div class="file dark">
+            <div class="line">
+              Vishal Sharma <svg class="icon"><use href="#download" /></svg>
+            </div>
+            <h3>Full-stack developer &amp; software engineer.</h3>
             <div>
-              <b>Top 10<span>%</span></b> Dean’s List at LPU
+              <a class="action" href="/Vishal-Sharma-Resume.pdf" download
+                >Download résumé <svg class="icon"><use href="#download" /></svg
+              ></a>
+              <a
+                class="under"
+                href="/Vishal-Sharma-Resume.pdf"
+                target="_blank"
+                rel="noopener"
+                >View in browser ↗</a
+              >
+            </div>
+            <span class="line">PDF · 1 page <span>India</span></span>
+          </div>
+          <div class="timeline">
+            <div>
+              <small>Now</small>
+              <div>
+                <h3>Sifars</h3>
+                <strong>Software Development Engineer I</strong>
+                <p>
+                  I joined as an intern in January and moved into my current
+                  role in July. I build internal tools, client portals and
+                  deployment pipelines.
+                </p>
+              </div>
+              <small>2026 – Present</small>
+            </div>
+            <div>
+              <small>Before</small>
+              <div>
+                <h3>Macbease Connections</h3>
+                <strong>Software Development Intern</strong>
+                <p>
+                  I helped move a college community website to React and built
+                  event signups and a documentation site.
+                </p>
+              </div>
+              <small>2024 – 2025</small>
+            </div>
+            <div>
+              <small>Education</small>
+              <div>
+                <h3>Lovely Professional University</h3>
+                <strong>B.Tech in Computer Science &amp; Engineering</strong>
+                <p>8.41 CGPA · Dean’s List, top 10%</p>
+              </div>
+              <small>2022 – 2026</small>
+            </div>
+            <div>
+              <small>Tools</small>
+              <div class="tags">
+                <span>TypeScript</span><span>React</span><span>Node.js</span
+                ><span>PostgreSQL</span><span>Docker</span
+                ><span>Azure Pipelines</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
-      <section
-        class="experience section"
-        id="experience"
-        aria-labelledby="exp-heading"
-      >
-        <h2 id="exp-heading" class="reveal">Experience<span>.</span></h2>
-        <div class="journey">
-          <div class="pass reveal">
-            <div class="ticket">
-              <div class="ticket-meta">
-                <span>VS. / Résumé</span><span>2026</span>
-              </div>
-              <div class="ticket-main">
-                <strong>Vishal<br />Sharma</strong>
-                <div class="seal" aria-hidden="true">
-                  <svg viewBox="0 0 120 120">
-                    <defs>
-                      <path
-                        id="ring"
-                        d="M60,60 m-45,0a45,45 0 1,1 90,0a45,45 0 1,1 -90,0"
-                      />
-                    </defs>
-                    <text>
-                      <textPath href="#ring" textLength="281">
-                        FULL STACK ✦ DEVELOPER ✦
-                      </textPath>
-                    </text>
-                  </svg>
-                  <svg viewBox="0 0 40 40"><use href="#sunny" /></svg>
-                </div>
-              </div>
-              <p>Software Engineer · India</p>
-              <div class="barcode" aria-hidden="true"></div>
-              <div class="stub">
-                <a class="pill cta" href="/Vishal-Sharma-Resume.pdf" download
-                  >Download CV<svg class="icon"><use href="#download" /></svg
-                ></a>
-                <a
-                  href="/Vishal-Sharma-Resume.pdf"
-                  target="_blank"
-                  rel="noopener"
-                  >View PDF ↗</a
-                >
-              </div>
+      <section class="band faq reveal" id="faq">
+        <div>
+          <h2>Questions,<br />answered</h2>
+          <div class="note">
+            <svg class="icon"><use href="#mail" /></svg>
+            <div>
+              Have a different question?<br /><a
+                href="mailto:vishal2003ggg@gmail.com"
+                class="under"
+                >Write to me ↗</a
+              >
             </div>
           </div>
-          <div class="history">
-            <details name="career" open>
-              <summary>
-                <span>Jul 2026 – Present</span
-                ><strong>Software Engineer I</strong><span>Sifars</span>
-              </summary>
-              <p>
-                I joined Sifars as an intern and moved into a full-time
-                engineering role in July. My work spans React portals,
-                TypeScript APIs and cloud deployments. For one accounting team,
-                I built tools that let 12+ staff track deadlines and filing
-                status across more than 5,000 records.
-              </p>
-            </details>
-            <details name="career">
-              <summary>
-                <span>Jan – Jun 2026</span
-                ><strong>Software Development Intern</strong><span>Sifars</span>
-              </summary>
-              <p>
-                I built the Deployment Control Center to bring project status,
-                pipeline events and container logs into a single dashboard. I
-                also worked with the team on pull requests, code reviews and
-                sprint planning.
-              </p>
-            </details>
-            <details name="career">
-              <summary>
-                <span>Nov 2024 – Mar 2025</span
-                ><strong>Software Development Intern</strong
-                ><span>Macbease Connections</span>
-              </summary>
-              <p>
-                I helped migrate a college community website to React, Node.js
-                and MongoDB. I built event and signup pages and brought
-                scattered Markdown guides together in a documentation site with
-                sidebar navigation.
-              </p>
-            </details>
-            <details name="career">
-              <summary>
-                <span>2022 – 2026</span
-                ><strong>B.Tech in Computer Science</strong
-                ><span>Lovely Professional University</span>
-              </summary>
-              <p>
-                I graduated with an 8.41/10 CGPA in Computer Science and
-                Engineering and made the Dean’s List in my third year. I’ve
-                solved over 400 problems across
-                <a href="https://leetcode.com/u/vishal2003ggg/">LeetCode</a> and
-                <a href="https://www.geeksforgeeks.org/profile/vishal23s8v"
-                  >GeeksforGeeks</a
-                >.
-              </p>
-            </details>
+        </div>
+        <div class="questions">
+          <details name="faq" open>
+            <summary>What kind of work are you open to?</summary>
+            <p>
+              I’m interested in full-stack and backend roles, especially on
+              teams building products, developer tools and internal platforms.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Can you join an existing codebase?</summary>
+            <p>
+              Yes. At Macbease I helped migrate an existing site to React. At
+              Sifars I’ve worked on live apps where changes need to keep older
+              clients working.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Which technologies do you use most?</summary>
+            <p>
+              Usually TypeScript with React and Node.js. I work with PostgreSQL
+              and MongoDB for storage and use Firebase Cloud Functions for
+              serverless features.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Do you handle deployment too?</summary>
+            <p>
+              Yes. I’ve deployed a four-container platform on Linode using
+              Docker Compose and Nginx, with releases automated through Azure
+              Pipelines.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Where are you based?</summary>
+            <p>
+              I’m based in India, on India Standard Time (UTC+5:30). I’ve worked
+              remotely with a distributed team at Macbease.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>What should I include in an email?</summary>
+            <p>
+              A little about your team, the problem you’re working on and the
+              role you have in mind is enough to start.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="contact" class="band">
+        <div class="closing reveal">
+          <div class="invitation dark">
+            <h2>What are you building <em>next?</em></h2>
+            <a class="action" href="mailto:vishal2003ggg@gmail.com"
+              >Write to me <svg class="icon"><use href="#diagonal" /></svg
+            ></a>
+            <p class="status">Available for work</p>
           </div>
+          <button class="pond" aria-label="Feed the koi">
+            <canvas aria-hidden="true"></canvas
+            ><span>Feed the koi <b>+</b></span>
+          </button>
         </div>
       </section>
     </main>
-    <footer id="contact">
-      <div class="signoff orange">
-        <div class="outro">
-          <div class="availability">
-            <svg viewBox="0 0 40 40" aria-hidden="true">
-              <use href="#sunny" /></svg
-            >Available for work
-          </div>
-          <h2 class="reveal">
-            <a href="mailto:vishal2003ggg@gmail.com"
-              >Let’s talk<svg class="icon"><use href="#diagonal" /></svg
-            ></a>
-          </h2>
+    <footer class="dark">
+      <div class="top">
+        <div>
+          <span class="line">Say hello</span>
           <div class="email">
             <a href="mailto:vishal2003ggg@gmail.com">vishal2003ggg@gmail.com</a
             ><button aria-label="Copy email address">
               <svg class="icon"><use href="#copy" /></svg></button
             ><span role="status"></span>
           </div>
+          <p class="status">Available for work</p>
+          <p class="local">India · <time></time> IST</p>
         </div>
-        <div class="goodbye reveal">
-          <img
-            loading="lazy"
-            width="1024"
-            height="1024"
-            src="/wave-v2.webp"
-            alt="Vishal smiling and waving goodbye"
-          />
-          <svg viewBox="0 0 440 440" aria-hidden="true">
-            <path
-              d="M57 133Q45 105 68 86M73 128Q66 113 76 104M22 180Q-2 190 0 217M25 195Q13 201 14 211"
-            />
-            <path d="M392 68 409 45M404 84 432 77M404 102 426 111" />
-          </svg>
+        <div class="footlinks">
+          <div>
+            <h3>Explore</h3>
+            <a href="#home">Home</a><a href="#work">Work</a
+            ><a href="#about">About</a><a href="#experience">Résumé</a>
+          </div>
+          <div>
+            <h3>Working together</h3>
+            <a href="#services">Services</a><a href="#process">Process</a
+            ><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+          </div>
+          <div>
+            <h3>Elsewhere</h3>
+            <a href="https://github.com/vishalsharma21803">GitHub ↗</a
+            ><a href="https://linkedin.com/in/vishalsharma9982">LinkedIn ↗</a
+            ><a href="https://leetcode.com/u/vishal2003ggg/">LeetCode ↗</a>
+          </div>
         </div>
+      </div>
+      <div class="wordmark" aria-hidden="true">
+        <span>V</span><span>i</span><span>s</span><span>h</span><span>a</span
+        ><span>l</span>
       </div>
       <div class="end">
-        <div class="local">
-          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <ellipse cx="12" cy="12" rx="4" ry="10" />
-            <path d="M2 12h20M4 6.5h16M4 17.5h16" /></svg
-          >India <time></time>
-        </div>
-        <span>© 2026 Vishal Sharma</span>
-        <a
-          href="https://github.com/vishalsharma21803"
-          target="_blank"
-          rel="noopener"
-          >GitHub ↗</a
-        >
-        <a
-          href="https://linkedin.com/in/vishalsharma9982"
-          target="_blank"
-          rel="noopener"
-          >LinkedIn ↗</a
-        >
-        <a href="#home">Back to top ↑</a>
+        <span>© 2026 Vishal Sharma</span
+        ><button class="fish-toggle" aria-pressed="true">Cursor koi</button
+        ><a href="#home">Back to top ↑</a>
       </div>
     </footer>
-    <div class="dock" role="navigation" aria-label="Quick links">
-      <a href="#home" aria-label="VS. — Back to top"><span>VS.</span></a>
-      <a href="#toolkit">Stack</a><a href="#work">Work</a
-      ><a href="#about">About</a><a href="#experience">Experience</a>
-      <a href="#contact" aria-label="Contact"
-        ><svg class="icon"><use href="#mail" /></svg
-      ></a>
-    </div>
     <dialog aria-labelledby="project-name">
       <form method="dialog">
-        <button aria-label="Close project" autofocus>
+        <button class="close" aria-label="Close projects">
           <svg class="icon"><use href="#close" /></svg>
         </button>
       </form>

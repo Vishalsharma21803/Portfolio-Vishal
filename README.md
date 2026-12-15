@@ -1,6 +1,6 @@
 # Vishal Sharma’s portfolio
 
-The site uses Vite, plain JavaScript, CSS and a lazy-loaded Three.js scene. Use Node 24 or later.
+The site uses Vite, plain JavaScript, CSS and Canvas 2D. Use Node 24 or later.
 
 ## Run locally
 
@@ -18,13 +18,14 @@ npm run build
 npm start
 ```
 
-The tests use a separate .test-dist build and open a temporary local server. They use Chrome at /opt/google/chrome/chrome by default when available. On other systems, set CHROME_PATH to a Chrome executable or install Chromium with `npx playwright install chromium`. Performance sampling reports the browser's animation frame callbacks in three short windows. Results depend on the browser, hardware and screen.
+The tests use a separate .test-dist build and open a temporary local server. They use Chrome at /opt/google/chrome/chrome by default when available. On other systems, set CHROME_PATH to a Chrome executable or install Chromium with `npx playwright install chromium`. Performance sampling reports the browser's animation frame callbacks with simulated pointer motion over the hero, the scrolling project stack, the video and the koi pond. Results depend on the browser, hardware and screen.
 
 The production server binds to 127.0.0.1 on port 4187 by default. Set PORT to change it. Use `npm run build` and restart the server after changes. To start a new temporary public preview while the server is running, run `cloudflared tunnel --url http://127.0.0.1:4187`. Each new Quick Tunnel has a different address.
 
 ## Content and privacy
 
-- Edit the introduction, availability, social links, biography, experience and contact information in [index.html](index.html). Edit the project stories in [src/main.js](src/main.js). The interactive toolkit and floating navigation live in [src/interactions.js](src/interactions.js).
+- Edit the introduction, availability, social links, biography, experience and contact information in [index.html](index.html). Edit the project stories in [src/work.js](src/work.js). The services previews, tool logos, scrolling text and project stack live in [src/interactions.js](src/interactions.js).
 - The cover images are concept mockups. Original artwork and generation prompts are in [artwork](artwork/prompt.md).
-- [src/badge.js](src/badge.js) builds the 3D ID card. Its photo and silent video are in [public](public/). The hero portrait is a separate illustration with pointer and scroll parallax.
+- [src/koi.js](src/koi.js) draws the mouse companion and the pond. The companion pauses outside the page and respects reduced motion. Its footer toggle stores the preference locally.
+- The About section uses a real photo and a silent, opt-in video. The hero illustration has pointer and scroll parallax.
 - Serve only the built dist directory. The public one-page PDF includes email and phone details. The private master résumé and raw media stay outside the build. The preview server asks crawlers to skip indexing.

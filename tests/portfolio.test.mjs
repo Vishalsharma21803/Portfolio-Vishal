@@ -72,11 +72,11 @@ test("desktop navigation, download, dialogs, experience and clipboard", async (t
   );
   await page.click(".intro a");
   assert.equal(new URL(page.url()).hash, "#work");
-  assert.equal(await page.locator(".project").count(), 3);
+  assert.equal(await page.locator(".project").count(), 4);
   for (const card of await page.locator(".project").all()) {
     const title = await card.locator("h3").innerText();
-    await card.click();
-    assert.equal(await page.locator("dialog:visible h3").innerText(), title);
+    await card.locator("button").click();
+    assert.equal(await page.locator("dialog:visible h2").innerText(), title);
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("dialog").isVisible(), false);
   }
@@ -94,28 +94,18 @@ test("desktop navigation, download, dialogs, experience and clipboard", async (t
   await page.click(".end a:last-child");
   assert.equal(await page.evaluate(() => scrollY), 0);
 });
-test("WebGL, drag, keyboard, and video pause off screen", async (t) => {
+test("portrait clip, keyboard playback and pause off screen", async (t) => {
   const page = await visit(t);
-  await page
-    .locator("#about")
-    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await page.waitForSelector(".badge.ready canvas");
-  const badge = page.locator(".badge");
-  const { x, y, width, height } = await badge.boundingBox();
-  await page.mouse.move(x + width * 0.45, y + height * 0.55);
-  await page.mouse.down();
-  await page.mouse.move(x + width * 0.72, y + height * 0.55, { steps: 8 });
-  await page.mouse.up();
-  assert.equal(await badge.getAttribute("aria-pressed"), "true");
+  await page.click(".film");
   await page.waitForFunction(
     () => document.querySelector("video").currentTime > 0.25,
   );
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForFunction(() => document.querySelector("video").paused);
-  await badge.press("Enter");
-  assert.equal(await badge.getAttribute("aria-pressed"), "false");
+  await page.locator(".film").press("Enter");
+  assert.equal(await page.getAttribute(".film", "aria-pressed"), "false");
 });
-test("mobile menu and touch interactions", async (t) => {
+test("mobile navigation, services and koi feeding", async (t) => {
   const page = await visit(t, {
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -123,32 +113,53 @@ test("mobile menu and touch interactions", async (t) => {
     reducedMotion: "reduce",
   });
   await page.tap(".menu");
-  await page.tap('nav [href="#about"]');
+  await page.tap('nav [href="#services"]');
   assert.equal(await page.locator("nav").isVisible(), false);
-  assert.equal(new URL(page.url()).hash, "#about");
-  await page.tap(".badge");
+  assert.equal(new URL(page.url()).hash, "#services");
+  await page.tap(".skills button:nth-child(2)");
+  assert.match(await page.innerText(".preview"), /WebSockets/);
+  await page.tap(".film");
   await page.waitForFunction(
     () => document.querySelector("video").currentTime > 0.1,
   );
-  await page.tap(".badge");
+  await page.tap(".film");
   assert.equal(await page.locator("video").evaluate((v) => v.paused), true);
+  await page.tap(".pond");
+  assert.match(await page.innerText(".pond"), /Yum/);
+  assert.equal(await page.isVisible(".companion"), false);
+  assert.equal(await page.locator("footer img,#contact img").count(), 0);
 });
-test("non-WebGL fallback and reduced motion", async (t) => {
-  const page = await visit(t, { reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-      return type.startsWith("webgl") ? null : get.call(this, type, ...args);
-    };
+test("koi follows the mouse, respects settings and never captures clicks", async (t) => {
+  const page = await visit(t);
+  await page.mouse.move(100, 100);
+  await page.waitForSelector(".companion");
+  await page.mouse.move(840, 480, { steps: 6 });
+  await page.waitForFunction(() => {
+    const box = document.querySelector(".companion").getBoundingClientRect();
+    return (
+      Math.abs(Math.hypot(box.left + 56 - 840, box.top + 56 - 480) - 30) < 4
+    );
   });
-  await page.reload();
-  await page.click(".badge");
-  await page.waitForFunction(
-    () => document.querySelector("video").currentTime > 0.1,
+  assert.equal(
+    await page
+      .locator(".companion")
+      .evaluate((el) => getComputedStyle(el).pointerEvents),
+    "none",
   );
-  assert.equal(await page.isVisible("video"), true);
-  await page.click(".badge");
-  assert.equal(await page.isVisible(".fallback"), true);
+  await page.click(".fish-toggle");
+  await page.mouse.move(230, 280);
+  assert.equal(await page.isVisible(".companion"), false);
+  await page.reload();
+  assert.equal(
+    await page.getAttribute(".fish-toggle", "aria-pressed"),
+    "false",
+  );
+  await page.click(".fish-toggle");
+  await page.mouse.move(400, 300);
+  assert.equal(await page.isVisible(".companion"), true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(450, 310);
+  await page.waitForSelector(".companion", { state: "hidden" });
   assert.equal(
     await page.evaluate(
       () => getComputedStyle(document.documentElement).scrollBehavior,
@@ -174,6 +185,26 @@ test("responsive layout and accessibility", async (t) => {
     await page.setViewportSize({ width, height });
     const issues = await page.evaluate(() => {
       const result = [];
+      for (const card of document.querySelectorAll(".project")) {
+        const box = card.getBoundingClientRect();
+        const art = card.querySelector(".cover").getBoundingClientRect();
+        if (
+          Math.abs(box.right - art.right - (innerWidth <= 900 ? 8 : 10)) > 1 ||
+          Math.abs(box.top - art.top + (innerWidth <= 900 ? 8 : 10)) > 1
+        )
+          result.push("cover alignment");
+        if (
+          card.scrollWidth > card.clientWidth ||
+          card.querySelector(".description").scrollWidth >
+            card.querySelector(".description").clientWidth
+        )
+          result.push("card overflow");
+      }
+      if (
+        document.querySelector(".wordmark").scrollWidth >
+        document.querySelector(".wordmark").clientWidth + 1
+      )
+        result.push("footer clipping");
       if (document.body.scrollWidth > innerWidth) result.push("overflow");
       const rect = (s) => document.querySelector(s).getBoundingClientRect();
       const overlap = (a, b) =>
@@ -195,40 +226,38 @@ test("responsive layout and accessibility", async (t) => {
   );
 });
 
-test("toolkit controls, floating navigation and résumé preview", async (t) => {
-  const page = await visit(t, {
-    reducedMotion: "reduce",
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-  });
-  await page.locator("#toolkit").scrollIntoViewIfNeeded();
-  for (const [name, tech] of [
-    ["Backend", "PostgreSQL"],
-    ["Cloud & DevOps", "Docker"],
-    ["Frontend", "React"],
-  ]) {
-    const button = page.getByRole("button", { name, exact: true });
-    await button.tap();
+test("services with hover and keyboard, project index and résumé links", async (t) => {
+  const page = await visit(t, { reducedMotion: "reduce" });
+  for (const [i, button] of (
+    await page.locator(".skills button").all()
+  ).entries()) {
+    if (i % 2) await button.hover();
+    else await button.focus();
     assert.equal(await button.getAttribute("aria-pressed"), "true");
-    assert.ok((await page.locator(".tool-list").innerText()).includes(tech));
+    assert.ok(
+      (await page.innerText(".preview")).includes("0" + (i + 1) + " / 05"),
+    );
   }
-  await page.tap('.dock [href="#work"]');
-  assert.ok(
-    await page.evaluate(
-      () =>
-        document.querySelector("#work-heading").getBoundingClientRect().top >
-        document.querySelector(".dock").getBoundingClientRect().bottom,
-    ),
-  );
-  await page.tap('.dock [href="#experience"]');
-  await page.tap("details:nth-child(2) summary");
-  assert.equal(await page.locator("details[open]").count(), 1);
   assert.equal(
-    await page.locator(".stub a:last-child").getAttribute("href"),
+    await page.getAttribute(".file .under", "href"),
     "/Vishal-Sharma-Resume.pdf",
   );
-  assert.ok((await page.locator(".local time").innerText()).length > 3);
+  assert.ok((await page.innerText(".local time")).length > 3);
+  await page.click("#all");
+  assert.equal(await page.locator(".index-row").count(), 7);
+  for (let i = 0; i < 7; i++) {
+    await page.locator(".index-row").nth(i).click();
+    assert.equal(await page.locator(".chapter").count(), 3);
+    await page.click("#back");
+  }
+  await page.locator(".index-row").last().click();
+  await page.click("article .index-row");
+  assert.equal(
+    await page.innerText("#project-name"),
+    "Deployment Control Center",
+  );
+  await page.click(".close");
+  assert.equal(await page.isVisible("dialog"), false);
 });
 test("desktop project stack stays interactive in motion", async (t) => {
   const page = await visit(t);
@@ -244,12 +273,13 @@ test("desktop project stack stays interactive in motion", async (t) => {
     );
     await slide.locator("button").click();
     assert.ok(await page.locator("dialog").isVisible());
-    await page.click("dialog button");
+    await page.click("dialog .close");
   }
 });
 test("keyboard users can return to an earlier pinned card", async (t) => {
   const page = await visit(t);
-  await page.locator(".project").last().focus();
+  await page.locator(".project button").last().focus();
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   assert.ok(
@@ -257,7 +287,7 @@ test("keyboard users can return to an earlier pinned card", async (t) => {
       const first = document.querySelector(".project");
       const rect = first.getBoundingClientRect();
       return (
-        document.activeElement === first &&
+        first.contains(document.activeElement) &&
         first.contains(
           document.elementFromPoint(rect.left + 100, rect.bottom - 60),
         )

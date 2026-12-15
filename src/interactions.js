@@ -33,74 +33,6 @@ const groups = [
 ];
 const icon = (item) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#${item.hex}" d="${item.path}"/></svg>`;
-const switches = document.querySelectorAll(".tool-switch button");
-const list = document.querySelector(".tool-list");
-const floaters = document.querySelectorAll(".float-icon");
-function showTools(index) {
-  switches.forEach((button, i) =>
-    button.setAttribute("aria-pressed", i === index),
-  );
-  const group = groups[index];
-  list.innerHTML = group
-    .map(
-      (item, i) => `<span style="--i:${i}">${icon(item)}${item.title}</span>`,
-    )
-    .join("");
-  floaters.forEach((box, i) => (box.innerHTML = icon(group[i])));
-}
-switches.forEach((button, i) => (button.onclick = () => showTools(i)));
-showTools(0);
-
-const dock = document.querySelector(".dock");
-const anchors = Array.from(dock.children).map((link) =>
-  document.querySelector(link.hash),
-);
-const still = matchMedia("(prefers-reduced-motion:reduce)");
-const wide = matchMedia(
-  "(min-height:660px) and (min-width:761px) and (max-aspect-ratio:21/10)",
-);
-let pending = false,
-  current = -1;
-function paint() {
-  pending = false;
-  const active = anchors.findLastIndex(
-    (el) => el.getBoundingClientRect().top < innerHeight * 0.46,
-  );
-  dock.classList.toggle(
-    "show",
-    active > 0 &&
-      scrollY + innerHeight < document.documentElement.scrollHeight - 40,
-  );
-  if (current !== active)
-    Array.from(dock.children).forEach((link, i) => {
-      if (i === active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  current = active;
-  const cards = document.querySelectorAll(".slide");
-  cards.forEach((slide, i) => {
-    const next = cards[i + 1];
-    if (!next) return;
-    const top = next.getBoundingClientRect().top;
-    const amount =
-      wide.matches && !still.matches
-        ? Math.max(0, Math.min(1, (innerHeight - top) / (innerHeight - 96)))
-        : 0;
-    slide.style.setProperty("--cover", amount);
-  });
-}
-function queue() {
-  if (!pending) {
-    pending = true;
-    requestAnimationFrame(paint);
-  }
-}
-addEventListener("scroll", queue, { passive: true });
-addEventListener("resize", queue);
-still.addEventListener("change", queue);
-new ResizeObserver(queue).observe(document.body);
-queue();
-
 const local = document.querySelector(".local time");
 const india = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Kolkata",
@@ -115,29 +47,184 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 10000);
 
-// When keyboard users tab backwards through a pinned stack, reveal the focused card.
-document.querySelector(".projects").addEventListener("focusin", (event) => {
-  if (!wide.matches || still.matches || !event.target.matches(":focus-visible"))
-    return;
+const get = (s) => document.querySelector(s);
+get(".tools").innerHTML = groups
+  .flat()
+  .map((item) => `<span>${icon(item)}${item.title}</span>`)
+  .join("");
+const services = [
+  [
+    "Frontend",
+    "Responsive sites, dashboards and admin tools.",
+    "I built the React portal that lets a team add stores to a live shopping app.",
+    "#ffc077",
+    null,
+  ],
+  [
+    "Backend",
+    "REST APIs, real-time updates and serverless functions.",
+    "I streamed release updates to a dashboard with Node.js and WebSockets.",
+    "#cced95",
+    siNodedotjs,
+  ],
+  [
+    "Databases",
+    "Data models, search and role-based access.",
+    "I designed the MongoDB models for 100+ recipes, comments and favorites.",
+    "#ffb7a0",
+    siMongodb,
+  ],
+  [
+    "Cloud & CI/CD",
+    "Containers, pipelines and production releases.",
+    "I deployed four services together on Linode using Docker Compose.",
+    "#afdaff",
+    siDocker,
+  ],
+  [
+    "Developer tools",
+    "Internal workflows, logging and automation.",
+    "I built a single place to check deployment logs for more than ten projects.",
+    "#d3c5ff",
+    siGit,
+  ],
+];
+const preview = get(".preview");
+const buttons = services.map(([title, desc], i) => {
+  const b = document.createElement("button");
+  b.innerHTML = `<small>0${i + 1}</small><strong>${title}</strong><span>${desc}</span>`;
+  b.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse") show(i);
+  });
+  b.onfocus = b.onclick = () => show(i);
+  get(".skills").append(b);
+  return b;
+});
+let active;
+function show(i) {
+  if (active === i) return;
+  active = i;
+  const [, , text, bg, item] = services[i];
+  buttons.forEach((b, n) => b.setAttribute("aria-pressed", i === n));
+  preview.style.backgroundColor = bg;
+  preview.innerHTML = `<div>${item ? '<div class="tile">' + icon(item) + "</div>" : '<img loading="lazy" src="/computer.webp" alt="">'}<p>${text}</p><span class="line">0${i + 1} / 05</span></div>`;
+}
+show(0);
+get(".orbit").innerHTML = Array.from(
+  { length: 20 },
+  (_, i) => `<ellipse rx="82" ry="33" transform="rotate(${9 * i})"/>`,
+).join("");
+const header = get("header");
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+const media = matchMedia(
+  "(min-width:960px) and (min-height:700px) and (max-aspect-ratio:2/1) and (prefers-reduced-motion:no-preference)",
+);
+const slides = Array.from(document.querySelectorAll(".slide"));
+const stack = get(".projects");
+const phrases = Array.from(document.querySelectorAll(".flow-text"), (el) => {
+  el.innerHTML = el.textContent
+    .split(" ")
+    .map((word) => `<span>${word}</span>`)
+    .join(" ");
+  return { el, count: -1 };
+});
+let pending = false,
+  pin = false;
+function resize() {
+  pin =
+    media.matches &&
+    slides.every((slide) => slide.offsetHeight <= innerHeight - 104);
+  slides.forEach((slide) => slide.classList.toggle("pinned", pin));
+  queue();
+}
+function paint() {
+  pending = false;
+  const tops = slides.map((slide) => slide.getBoundingClientRect().top);
+  for (const line of phrases) {
+    const rect = line.el.getBoundingClientRect();
+    const words = line.el.children;
+    const count = still.matches
+      ? words.length
+      : Math.max(
+          0,
+          Math.min(
+            words.length,
+            Math.ceil(
+              ((innerHeight * 0.87 - rect.top) /
+                (rect.height * 0.82 + innerHeight * 0.19)) *
+                words.length,
+            ),
+          ),
+        );
+    if (line.count === count) continue;
+    line.count = count;
+    Array.from(words).forEach((word, i) =>
+      word.classList.toggle("pending", i >= count),
+    );
+  }
+  header.classList.toggle("compact", scrollY > 95);
+  slides.slice(0, -1).forEach((slide, i) => {
+    const value = pin
+      ? Math.max(
+          0,
+          Math.min(1, (innerHeight - tops[i + 1]) / (innerHeight - 84)),
+        )
+      : 0;
+    if (slide.style.getPropertyValue("--cover") !== String(value))
+      slide.style.setProperty("--cover", value);
+  });
+}
+function queue() {
+  if (!pending) {
+    pending = true;
+    requestAnimationFrame(paint);
+  }
+}
+addEventListener("scroll", queue, { passive: true });
+addEventListener("resize", resize);
+still.addEventListener("change", resize);
+new ResizeObserver(resize).observe(stack);
+resize();
+stack.addEventListener("focusin", (event) => {
+  if (!pin || !event.target.matches(":focus-visible")) return;
   const slide = event.target.closest(".slide");
-  if (!slide) return;
-  const { top, bottom } = slide.getBoundingClientRect();
-  if (
-    bottom <= innerHeight &&
-    (!slide.nextElementSibling ||
-      slide.nextElementSibling.getBoundingClientRect().top >= bottom)
-  )
-    return;
-  const stack = slide.parentElement;
-  const offset = Array.from(stack.children)
-    .slice(0, Array.from(stack.children).indexOf(slide))
+  const top = slides
+    .slice(0, slides.indexOf(slide))
     .reduce(
       (s, el) =>
-        s + el.offsetHeight + parseFloat(getComputedStyle(el).marginTop),
-      0,
+        s + el.offsetHeight + parseFloat(getComputedStyle(stack).rowGap),
+      scrollY + stack.getBoundingClientRect().top - 84,
     );
-  window.scrollTo({
-    top: scrollY + stack.getBoundingClientRect().top + offset - 92,
-    behavior: "instant",
-  });
+  scrollTo({ top, behavior: "instant" });
 });
+
+const film = get(".film"),
+  video = get(".film video");
+let playing = false,
+  inView = false;
+function syncVideo() {
+  if (playing && inView && !document.hidden)
+    video.play().catch(() => {
+      if (video.error) {
+        playing = false;
+        syncVideo();
+      }
+    });
+  else video.pause();
+  film.setAttribute("aria-pressed", playing);
+  film.setAttribute(
+    "aria-label",
+    playing ? "Pause clip of Vishal" : "Play clip of Vishal",
+  );
+  film.querySelector("i").textContent = playing ? "Ⅱ" : "▶";
+  film.querySelector("b").textContent = playing ? "Pause clip" : "Play clip";
+}
+film.onclick = () => {
+  playing = !playing;
+  syncVideo();
+};
+new IntersectionObserver(([e]) => {
+  inView = e.isIntersecting;
+  syncVideo();
+}).observe(film);
+document.addEventListener("visibilitychange", syncVideo);
