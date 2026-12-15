@@ -48,6 +48,7 @@ test("production assets and privacy boundary", async () => {
     "/vishal_sharma_master_resume.pdf",
     "/Images/",
     "/vishal.webp",
+    "/vishal-lakeside.jpg",
     "/turn.mp4",
     "/src/main.js",
     "/package.json",
@@ -58,11 +59,11 @@ test("production assets and privacy boundary", async () => {
   const pdf = await fetch(url + "/Vishal-Sharma-Resume.pdf");
   assert.equal(pdf.headers.get("content-type"), "application/pdf");
   assert.equal((await pdf.arrayBuffer()).byteLength, 67131);
-  const portrait = await fetch(url + "/vishal-lakeside.jpg");
+  const portrait = await fetch(url + "/vishal-mountain.jpg");
   assert.equal(portrait.headers.get("content-type"), "image/jpeg");
   assert.deepEqual(
     Buffer.from(await portrait.arrayBuffer()),
-    await readFile("public/vishal-lakeside.jpg"),
+    await readFile("public/vishal-mountain.jpg"),
   );
 });
 test("desktop navigation, download, intro links, and clipboard", async (t) => {
@@ -99,11 +100,11 @@ test("desktop navigation, download, intro links, and clipboard", async (t) => {
   await page.click(".end a:last-child");
   assert.equal(await page.evaluate(() => scrollY), 0);
 });
-test("About shows only the lakeside photo with no playback controls", async (t) => {
+test("About shows only the mountain photo with no playback controls", async (t) => {
   const page = await visit(t);
   const photo = page.locator("#about img");
   assert.equal(await photo.count(), 1);
-  assert.equal(await photo.getAttribute("src"), "/vishal-lakeside.jpg");
+  assert.equal(await photo.getAttribute("src"), "/vishal-mountain.jpg");
   assert.match(await photo.getAttribute("alt"), /Vishal Sharma/);
   assert.equal(await page.locator("#about :is(button, video)").count(), 0);
   await photo.scrollIntoViewIfNeeded();
@@ -124,7 +125,7 @@ test("About shows only the lakeside photo with no playback controls", async (t) 
   );
   assert.deepEqual(
     await photo.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
-    [1365, 1600],
+    [1600, 1442],
   );
 });
 test("mobile navigation, services and saving the contact with reduced motion", async (t) => {
