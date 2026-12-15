@@ -1119,7 +1119,7 @@ header:not(.compact):before {
   position: absolute;
   inset: 0 0 -15%;
   z-index: -1;
-  background: linear-gradient(#da4810a6, #b72e03bc 35% 49%, transparent 92%);
+  background: linear-gradient(#d6340052, #d634004d 40%, transparent);
 }
 @media (min-width: 761px) and (max-width: 960px) {
   .step svg {

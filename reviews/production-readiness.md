@@ -1,5 +1,9 @@
 # Portfolio production review
 
+## Lighter hero and header
+
+After `3df279d`, the two desktop corner gradients were removed and the header and phone overlays were lightened. The earlier contrast measurements below apply to the darker build. At 1440×900 in Chrome the default cream text measured about 3.2∶1 for navigation and 2.7∶1 for availability. Both are below the 4.5∶1 target for small text. With the system’s increased contrast setting, dark text on the same orange measured about 5.6∶1 and 6.7∶1 respectively.
+
 ## Follow-up after the fixes
 
 16 December 2026 · Verification of changes since `084c664`

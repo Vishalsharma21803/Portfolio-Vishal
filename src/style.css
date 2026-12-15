@@ -80,9 +80,9 @@ svg {
       ellipse at 47% 54%,
       #ffa347 0%,
       #ff7926 28%,
-      transparent 78%
+      transparent 67%
     ),
-    linear-gradient(162deg, #ff742b 3%, #fb6122 62%, #bf3209 100%);
+    linear-gradient(162deg, #ff742b 3%, #f75417 62%, #ee521a 100%);
   color: var(--cream);
   isolation: isolate;
   position: relative;
@@ -502,10 +502,10 @@ dialog .close {
     position: absolute;
     inset: 39% 0 0;
     background: linear-gradient(
-      transparent 5%,
-      #33170920 31%,
-      #261107b3 64%,
-      #1f1009 94%
+      transparent 18%,
+      #99300636 42%,
+      #8022088c 68%,
+      #932b0985 96%
     );
     pointer-events: none;
   }
@@ -556,14 +556,6 @@ dialog .close {
 @media (max-width: 760px) {
   .portrait {
     mask-image: linear-gradient(black 66%, transparent 100%);
-  }
-  .hero:after {
-    background: linear-gradient(
-      transparent 15%,
-      #20150f7d 42%,
-      #24150fee 72%,
-      #21120d 94%
-    );
   }
   .hero .cta {
     background: var(--cream);
@@ -626,22 +618,6 @@ dialog .close {
   header:not(.compact) .resume {
     justify-self: end;
   }
-  /* Keep contrast behind the copy without tinting the portrait or name. */
-  .hero::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    z-index: -1;
-    inset: 0;
-    background:
-      radial-gradient(
-        ellipse 36% 45% at 7% 80%,
-        #66150080 24%,
-        #7b180078 48%,
-        transparent
-      ),
-      radial-gradient(ellipse 36% 48% at 90% 78%, #871a0047 30%, transparent);
-  }
 }
 @media (min-width: 761px) and (max-width: 880px) {
   header {
@@ -664,5 +640,33 @@ dialog .close {
   .hero .cta {
     padding-inline: 1.1em;
     gap: 0.65em;
+  }
+}
+
+@media (prefers-contrast: more) {
+  header:not(.compact) {
+    color: var(--ink);
+  }
+  header:not(.compact) :is(.resume, .menu) {
+    border-color: currentColor;
+  }
+  .hero .availability,
+  .hero .intro p,
+  header nav,
+  header .resume {
+    text-shadow: none;
+  }
+}
+@media (prefers-contrast: more) and (min-width: 761px) {
+  .hero :is(.intro, .autograph, .socials) {
+    color: var(--ink);
+  }
+  .hero .socials a {
+    border-color: currentColor;
+  }
+}
+@media (prefers-contrast: more) and (max-width: 760px) {
+  .hero:after {
+    background: linear-gradient(transparent 15%, #35160ba6 42%, #2a1007df 72%);
   }
 }
