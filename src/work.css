@@ -115,89 +115,89 @@
   font: inherit;
 }
 .deploy {
-  background: #124bb7;
+  background: #ed4306;
 }
-.dash {
-  background: #fefeff;
-  color: #10111c;
-  border-radius: 3.4cqw;
-  overflow: hidden;
-  box-shadow:
-    0 4cqw 7cqw #00255766,
-    0 0 0 1cqw #fff5;
-  width: 79%;
-  font-size: 2.05cqw;
-  letter-spacing: -0.03em;
-  transition: transform 0.8s var(--spring);
+.deploy img {
+  width: 100cqmin;
+  height: 100cqmin;
+  inset: auto;
+  translate: 0 -4%;
+  mask-image:
+    linear-gradient(to right, transparent, black 6% 94%, transparent),
+    linear-gradient(transparent, black 12% 88%, transparent);
+  mask-composite: intersect;
 }
-.project:hover .dash {
-  transform: translateY(-1.2cqw);
+.pipeline-strip {
+  position: absolute;
+  bottom: 6%;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  background: #191511f2;
+  color: #fff;
+  border: 1px solid #fff3;
+  padding: 1.05em 1.6em;
+  font-size: clamp(11px, 2.55cqmin, 26px);
+  border-radius: 3em;
+  box-shadow: 0 0.5em 1.5em #71190042;
+  letter-spacing: -0.025em;
+  font-weight: 510;
 }
-.dash-head,
-.dash-row,
-.dash-title,
+.pipeline-strip span {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+}
+.pipeline-strip span:before {
+  content: "✓";
+  border-radius: 50%;
+  width: 1.3em;
+  height: 1.3em;
+  font-weight: 800;
+  font-size: 0.82em;
+  display: grid;
+  place-items: center;
+  background: #c0f773;
+  color: #161616;
+}
+.pipeline-strip i {
+  height: 1px;
+  width: 2.2em;
+  background: #aaa;
+  transform-origin: left;
+}
+.entered .pipeline-strip i {
+  animation: connect 0.45s ease-out 0.42s backwards;
+}
+.entered .pipeline-strip i:last-of-type {
+  animation-delay: 1.02s;
+}
+.entered .pipeline-strip span:before {
+  animation: completed 0.35s var(--spring) 0.25s backwards;
+}
+.entered .pipeline-strip span:nth-of-type(2):before {
+  animation-delay: 0.85s;
+}
+.entered .pipeline-strip span:last-child:before {
+  animation-delay: 1.45s;
+}
+@keyframes connect {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes completed {
+  from {
+    background: #65594f;
+    color: transparent;
+    transform: scale(0.8);
+  }
+}
 .recipe {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.dash-head {
-  padding: 2.3cqw 4cqw;
-  background: #f3f5fa;
-  border-bottom: 1px solid #1326631c;
-}
-.dash-head b {
-  font-size: 2.7cqw;
-  letter-spacing: -0.065em;
-  color: #1945f5;
-}
-.dash-inner {
-  padding: 3cqw 4cqw 1.8cqw;
-}
-.dash-title {
-  font-size: 4.3cqw;
-  font-weight: 650;
-  letter-spacing: -0.06em;
-}
-.dash small {
-  background: #d7f9e5;
-  color: #057444;
-  padding: 0.28em 0.65em;
-  border-radius: 2em;
-  font-size: 1.8cqw;
-  letter-spacing: -0.02em;
-}
-.chart {
-  display: flex;
-  gap: 0.58cqw;
-  align-items: end;
-  height: 18cqw;
-  background: repeating-linear-gradient(#18287814 0 1px, transparent 1px 25%);
-  margin: 2.5cqw 0;
-}
-.chart i {
-  flex: 1;
-  background: linear-gradient(#214afd, #608fff);
-  border-radius: 2px 2px 0 0;
-  transform-origin: bottom;
-  animation: meter 3s ease-in-out infinite var(--delay);
-}
-@keyframes meter {
-  50% {
-    transform: scaleY(0.77);
-  }
-}
-.dash-row {
-  padding: 1.65cqw 0;
-  border-top: 1px solid #1112;
-}
-.dash-row b {
-  width: 35%;
-}
-.dash-row span {
-  color: #596077;
-}
-
 .rewards {
   background: radial-gradient(
     ellipse at 50% 65%,

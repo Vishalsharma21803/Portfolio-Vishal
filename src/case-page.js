@@ -5,24 +5,16 @@ const notes = {
     intro: "A shared view of releases across Azure DevOps, Linode and AWS.",
     brief:
       "Is the build still running, or did the service fail to start? Answering that meant checking three platforms and matching up their logs by hand.",
-    alt: "A deployment chart and service logs on a laptop by a studio window",
-    color: "#184bec",
-    paper: "#d5e6ff",
-    brand: "Control Center",
+    alt: "A completed release on a widescreen monitor beside three small servers",
+    color: "#ad340e",
     views: [
       [
         "Release status",
-        "Deployments",
-        "Projects",
-        "The overview surfaces each service’s latest build. A webhook sends the change to the server and an open WebSocket carries it to the browser.",
-        ["stores-api|Ready", "web-client|Ready", "auth-service|Building"],
+        "An Azure DevOps webhook tells the server when a stage changes. I used a WebSocket to push that change to everyone watching the release.",
       ],
       [
         "Service logs",
-        "Build activity",
-        "Pipeline",
-        "A deployment can succeed while a container still has trouble starting. Opening the logs for that service puts both parts of the release in reach.",
-        ["Checkout|09:34:08", "Build image|09:35:02", "Start service|09:36:19"],
+        "A successful build doesn’t guarantee a healthy service. I put container logs beside the pipeline so the team can see what happened after the handoff.",
       ],
     ],
     foot: "One place to follow a rollout",
@@ -199,13 +191,14 @@ const notes = {
   },
 };
 const pad = (n) => String(n).padStart(2, "0");
-const hero = (p) => "/feature-" + p.scene + ".webp";
+const hero = (p) =>
+  p.scene === "deploy"
+    ? "/deployment-studio.webp"
+    : "/feature-" + p.scene + ".webp";
 
 // Close-up views show the next action in each workflow.
 function detail(scene) {
   const snippets = {
-    deploy:
-      '<div class="log-view"><b>●　●　●</b><span>✓　Build complete</span><span>✓　Container started</span><span>›　Watching logs…</span></div>',
     rewards: '<div class="award"><b>✓</b>Entry confirmed</div>',
     cook: '<div class="saved-dish"><img src="/pasta.webp" alt="" loading="lazy"><b>♥　Saved</b></div>',
     records: '<div class="track"><b>✓</b><i></i><b>✓</b><i></i><b>✓</b></div>',
@@ -246,6 +239,42 @@ function screen(d, v, i, phone) {
  </div></div></div>`;
 }
 
+function releaseDemo() {
+  const stages = [
+    [
+      "Build",
+      "00:24",
+      "Built stores-api from main",
+      "M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10",
+    ],
+    [
+      "Test",
+      "00:38",
+      "Passed 42 checks",
+      "M9 3h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3 M8 14h8",
+    ],
+    [
+      "Publish",
+      "00:51",
+      "Published image v2.8.1",
+      "M12 16V3 M7 8l5-5 5 5 M4 15v5h16v-5",
+    ],
+    [
+      "Deploy",
+      "01:04",
+      "Container healthy · HTTP 200",
+      "M2 12h5l3-8 4 16 3-8h5",
+    ],
+  ];
+  return `<div class="release-demo">
+    <div class="release-bar"><div><small>PRODUCTION　/　MAIN</small><strong>stores-api <span>v2.8.1</span></strong></div>
+    <button type="button" class="replay">↻ Replay</button></div>
+    <div class="pipeline">${stages.map(([label, , , path]) => `<div class="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</div>`).join("")}</div>
+    <div class="terminal"><div class="release-status" aria-live="polite">Release healthy</div>
+    <div class="log-view">${stages.map(([, time, log]) => `<div><time>${time}</time><span>${log}</span></div>`).join("")}</div></div>
+  </div>`;
+}
+
 function story(p) {
   const index = work.indexOf(p),
     next = work[(index + 1) % work.length];
@@ -265,22 +294,23 @@ function story(p) {
  <img fetchpriority="high" class="banner" src="${hero(p)}" alt="${d.alt}">
  <dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
  </section>
- <section class="chapter reveal"><h2>The brief</h2><p>${d.brief}</p></section>
- <section class="chapter reveal"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${d.tech.map((t) => `<span>${t}</span>`).join("")}</div></div></section>
+ <section class="chapter"><h2>The brief</h2><p>${d.brief}</p></section>
+ <section class="chapter"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${d.tech.map((t) => `<span>${t}</span>`).join("")}</div></div></section>
  <section class="showcase">
- <div class="lead reveal"><h2>Inside the project</h2><p>Explore two parts of the workflow. These are concept views with sample data.</p></div>
+ <div class="lead"><h2>Inside the project</h2><p>${p.scene === "deploy" ? "Follow a simulated release from build to health check. Replay it or inspect the service logs." : "Explore two parts of the workflow. These are concept views with sample data."}</p></div>
  <div class="scenes" role="group" aria-label="Choose a workflow">
  ${d.views.map(([label], i) => `<button aria-pressed="${!i}" aria-controls="example-${i}">${label}</button>`).join("")}
  </div>
+ ${p.scene === "deploy" ? releaseDemo() : ""}
  <div aria-live="polite">${d.views
    .map(
      (v, i) => `<div class="example" id="example-${i}" ${i ? "hidden" : ""}>
- <div class="devices" aria-hidden="true">${screen(d, v, i, false)}${screen(d, v, i, true)}</div>
- <div class="caption"><small>${pad(i + 1)} / 02</small><p>${v[3]}</p></div></div>`,
+ ${p.scene === "deploy" ? "" : `<div class="devices" aria-hidden="true">${screen(d, v, i, false)}${screen(d, v, i, true)}</div>`}
+ <div class="caption"><small>${pad(i + 1)} / 02</small><p>${p.scene === "deploy" ? v[1] : v[3]}</p></div></div>`,
    )
    .join("")}</div>
  </section>
- <section class="outcome reveal"><div><strong>${d.number}</strong><small>${d.unit}</small></div><div><h2>${d.foot}</h2><p>${d.result}</p></div></section>
+ <section class="outcome"><div><strong>${d.number}</strong><small>${d.unit}</small></div><div><h2>${d.foot}</h2><p>${d.result}</p></div></section>
  <a class="following" href="${pathFor(next)}"><div class="line">Next project <span>${pad(work.indexOf(next) + 1)} / ${pad(work.length)}</span></div>
  <div class="next-grid"><div><h2>${next.title}&nbsp;<svg class="icon"><use href="#diagonal"/></svg></h2><small>${next.category} · ${next.year}</small></div>
  <img class="banner" src="${hero(next)}" loading="lazy" alt=""></div></a>

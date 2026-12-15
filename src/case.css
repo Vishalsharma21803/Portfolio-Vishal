@@ -19,7 +19,6 @@
   line-height: 0.92;
   margin: 0.34em 0 0.29em -0.046em;
   text-wrap: balance;
-  animation: arrive 0.65s var(--spring) backwards;
 }
 .case-study.study-deploy h1 {
   font-size: clamp(54px, 7.8vw, 166px);
@@ -531,7 +530,7 @@
   letter-spacing: -0.45em;
   margin-bottom: 0.5em;
 }
-.log-view span:nth-last-child(2) {
+.detail .log-view span:nth-last-child(2) {
   color: #93f7a4;
 }
 .detail .award {
@@ -601,4 +600,209 @@
 }
 .next-grid h2 {
   text-wrap: balance;
+}
+
+.lift-mask {
+  display: inline-block;
+  vertical-align: bottom;
+  padding: 0.1em 0.07em 0.17em;
+  margin: -0.1em -0.07em -0.17em;
+  overflow: clip;
+}
+.lift-word {
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.release-demo {
+  --green: #c1f772;
+  --muted: #b1b4be;
+  --line: #ffffff26;
+  border-radius: clamp(16px, 2vw, 40px);
+  padding: clamp(20px, 4vw, 82px);
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 50% 110%, #393643, transparent 70%), #17181b;
+  font-size: clamp(15px, 1.35vw, 29px);
+}
+.release-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.release-bar small,
+.terminal {
+  font:
+    0.8em/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.release-bar strong {
+  display: block;
+  margin-top: 0.18em;
+  font-size: 1.8em;
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}
+.release-bar span {
+  font-size: 0.7em;
+  color: var(--muted);
+  letter-spacing: -0.025em;
+}
+.replay {
+  padding: 0.75em 1.2em;
+  border-radius: 2em;
+  background: #fff1;
+  border: 1px solid var(--line);
+  font-size: 0.9em;
+}
+.replay:hover {
+  background: #fff2;
+}
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background-image: radial-gradient(circle, #ffffff24 1px, transparent 1px);
+  background-size: 17px 17px;
+  border-block: 1px solid var(--line);
+  margin: 2em 0;
+  padding-block: 4.2em;
+}
+.stage {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  gap: 1em;
+  color: var(--muted);
+  font-weight: 500;
+}
+.stage svg {
+  width: 4.5em;
+  height: 4.5em;
+  padding: 1.3em;
+  border-radius: 50%;
+  background: #26272a;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  box-shadow: 0 0 0 1px var(--line);
+  transition:
+    background 0.4s,
+    color 0.4s,
+    box-shadow 0.4s;
+}
+.stage.running svg {
+  color: #ffad72;
+  box-shadow:
+    0 0 0 2px,
+    0 0 1.6em #ff78233d;
+}
+.stage.done {
+  color: white;
+}
+.stage.done svg {
+  background: var(--green);
+  color: #1c2119;
+  box-shadow: 0 0 1.5em #c1f77224;
+}
+.stage:not(:first-child):before {
+  content: "";
+  position: absolute;
+  top: 2.25em;
+  width: calc(100% - 5.4em);
+  right: calc(50% + 2.7em);
+  height: 2px;
+  background: linear-gradient(to right, var(--green) 50%, var(--line) 50%)
+    right/200% 100%;
+}
+.stage:is(.running, .done):before {
+  background-position: left;
+  transition: background-position 0.7s;
+}
+.terminal {
+  background: #101114;
+  border-radius: 1em;
+  padding: 1.25em 1.6em;
+}
+.release-status {
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.release-status:before {
+  content: "";
+  height: 0.65em;
+  width: 0.65em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.running .release-status {
+  color: #ffad72;
+}
+.terminal .log-view {
+  display: none;
+}
+.logs-open .log-view {
+  display: grid;
+  gap: 0.65em;
+  border-top: 1px solid var(--line);
+  margin-top: 1em;
+  padding-top: 1em;
+}
+.terminal .log-view div {
+  display: flex;
+  gap: 1.2em;
+  visibility: hidden;
+}
+.terminal .log-view .received {
+  visibility: visible;
+  animation: arrive 0.5s var(--spring);
+}
+.terminal .log-view span {
+  color: #efeff2;
+}
+@media (max-width: 650px) {
+  .release-demo {
+    padding: 18px 14px;
+  }
+  .release-bar strong {
+    font-size: 1.35em;
+  }
+  .replay {
+    padding: 0.65em 0.85em;
+  }
+  .pipeline {
+    font-size: 12px;
+    padding-block: 3em;
+  }
+  .stage svg {
+    width: 3.5em;
+    height: 3.5em;
+    padding: 0.85em;
+  }
+  .stage:not(:first-child):before {
+    top: 1.75em;
+    width: calc(100% - 4em);
+    right: calc(50% + 2em);
+  }
+  .terminal {
+    padding: 1em;
+  }
+  .terminal .log-view div {
+    gap: 0.65em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lift-pending {
+    opacity: 0;
+  }
 }

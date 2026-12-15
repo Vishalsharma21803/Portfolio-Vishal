@@ -2,6 +2,7 @@ import "./koi.js";
 import { initWork } from "./work.js";
 import { initHome } from "./interactions.js";
 import "./case.css";
+import { revealStories, releaseDemo } from "./motion.js";
 const select = (query) => document.querySelector(query);
 if (document.querySelector(".hero")) {
   initWork();
@@ -12,6 +13,7 @@ if (document.querySelector(".hero")) {
   tabs.forEach(
     (tab, i) =>
       (tab.onclick = () => {
+        select(".release-demo")?.classList.toggle("logs-open", i === 1);
         tabs.forEach((t, n) => t.setAttribute("aria-pressed", i === n));
         screens.forEach((panel, n) => (panel.hidden = i !== n));
       }),
@@ -55,6 +57,8 @@ select(".email button").onclick = async () => {
 };
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+revealStories(reduced);
+if (select(".release-demo")) releaseDemo(select(".release-demo"), reduced);
 const reveal = new IntersectionObserver(
   (entries) => {
     for (const entry of entries)

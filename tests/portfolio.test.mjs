@@ -405,3 +405,31 @@ test("number-free entrance and responsive variable-weight footer", async (t) => 
     }),
   );
 });
+
+test("story headings rise on entry and the deployment replay shares progress with logs", async (t) => {
+  const page = await visit(t);
+  await page.goto(url + "/works/deployment-control-center/");
+  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+  assert.equal(await page.locator("h1 .lift-word").count(), 3);
+  const heading = page.locator(".chapter h2").last();
+  await heading.evaluate((el) =>
+    el.scrollIntoView({ behavior: "instant", block: "center" }),
+  );
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".chapter + .chapter .lift-word").getAnimations()
+        .length > 0,
+  );
+  await page.click(".scenes button:last-child");
+  await page.click(".replay");
+  await page.waitForSelector(".stage:first-child.running");
+  await page.waitForSelector(".terminal .received");
+  await page.click(".scenes button:first-child");
+  assert.equal(await page.isVisible(".terminal .log-view"), false);
+  await page.waitForSelector(".stage:last-child.done");
+  await page.click(".scenes button:last-child");
+  assert.equal(await page.locator(".terminal .received").count(), 4);
+  assert.match(await page.innerText(".terminal"), /HTTP 200/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await page.isVisible(".replay"), false);
+});

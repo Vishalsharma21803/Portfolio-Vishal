@@ -4,13 +4,7 @@ export function initWork() {
   const arrow =
     '<svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>';
   const mockups = {
-    deploy: `<img loading="lazy" alt="" src="/clouds.webp"><div class="dash">
- <div class="dash-head"><b>◢ Control Center</b><span>Production ⌄</span></div>
- <div class="dash-inner">
- <div class="dash-title">Deployments <small>● Live</small></div>
- <div class="chart">${[22, 41, 33, 59, 74, 38, 42, 28, 51, 60, 30, 50, 60, 87, 37, 55, 67, 46, 78, 88, 69, 94, 76, 55, 62, 88, 85, 96, 72, 88, 67, 97].map((h, i) => `<i style="height:${h}%;--delay:-${i * 0.24}s"></i>`).join("")}</div>
- ${["web-client", "stores-api", "auth-service"].map((item, i) => `<div class="dash-row"><b>◈　${item}</b><span>⑂ main</span><small>● Ready</small><span>${[2, 6, 14][i]}m ago</span></div>`).join("")}
- </div></div>`,
+    deploy: `<img loading="lazy" alt="" src="/deployment-engine.webp"><div class="pipeline-strip"><span>Build</span><i></i><span>Test</span><i></i><span>Deploy</span></div>`,
     rewards: `<img loading="lazy" src="/shoe.webp" alt=""><div class="balance"><b>✳</b><span>Rewards balance<strong>2,450 pts</strong></span></div><div class="earned"><b>✓</b><span>Purchase confirmed<strong>+250 points</strong></span></div>`,
     cook: `<img loading="lazy" src="/pasta.webp" alt=""><div class="recipe"><strong>CookEasy</strong><span>♡ Save</span></div><div class="pasta">Rigatoni alla vodka<span>25 min　·　Serves 2</span></div>`,
     records: `<div class="folder"><div class="sheet"><small>ACCOUNTING　 /　 WORKSPACE</small><strong>Filing overview</strong><div class="donut"></div>${["Filed", "In review", "Pending"].map((name, i) => `<div class="file-row"><i></i>${name}<b>${[68, 20, 12][i]}%</b></div>`).join("")}</div><div class="tab">✳　Records</div></div>`,
@@ -79,6 +73,7 @@ ${cover(p)}
         if (!isIntersecting) continue;
         entrances.unobserve(target);
         if (matchMedia("(prefers-reduced-motion:reduce)").matches) continue;
+        target.classList.add("entered");
         const layers = target.querySelectorAll(".cover > div, .result strong");
         layers.forEach((layer, i) =>
           layer.animate(
