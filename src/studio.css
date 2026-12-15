@@ -1230,16 +1230,34 @@ dialog,
   transform: rotate(0deg) scale(1.13);
 }
 .photo-trail {
+  --photo-width: clamp(84px, 9vw, 176px);
+  --fade-x: calc(var(--photo-width) * 0.8);
   position: absolute;
   inset: 0;
   pointer-events: none;
   /* Fade the group once so even overlapping photos stay behind the copy. */
   z-index: -1;
   opacity: 0.2;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-x),
+      black calc(100% - var(--fade-x)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--photo-width),
+      black calc(100% - var(--photo-width)),
+      transparent
+    );
+  mask-composite: intersect;
 }
 .photo-trail img {
   position: absolute;
-  width: clamp(84px, 9vw, 176px);
+  width: var(--photo-width);
   aspect-ratio: 4/5;
   border-radius: 8%;
   opacity: 0;

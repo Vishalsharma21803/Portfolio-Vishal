@@ -509,7 +509,7 @@ test("Boba stays in the header and process illustrations follow the four stages"
   }
 });
 
-test("a scoped photo trail fades at rest, clears on exit and respects reduced motion", async (t) => {
+test("intro photos fade at every edge and finish fading on exit", async (t) => {
   const page = await visit(t);
   await page.goto(url + "/#intro");
   await page
@@ -532,6 +532,8 @@ test("a scoped photo trail fades at rest, clears on exit and respects reduced mo
     return {
       behind: Number(style.zIndex) < 0,
       opacity: Number(style.opacity),
+      masks: style.maskImage.match(/linear-gradient/g)?.length,
+      composite: style.maskComposite,
       gap:
         (xs.at(-1) - xs[0]) /
         (xs.length - 1) /
@@ -542,7 +544,13 @@ test("a scoped photo trail fades at rest, clears on exit and respects reduced mo
     background.behind && background.opacity > 0 && background.opacity <= 0.25,
   );
   assert.ok(background.gap > 0.4 && background.gap < 0.55);
+  assert.equal(background.masks, 2);
+  assert.match(background.composite, /intersect/);
   await page.mouse.move(34, 24);
+  assert.ok((await count()) > 0);
+  await trail.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   assert.equal(await count(), 0);
   await page.mouse.move(470, 400);
   assert.ok((await count()) > 0);

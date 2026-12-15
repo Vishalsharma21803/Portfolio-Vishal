@@ -255,7 +255,10 @@ function photoTrail(section, still) {
   prepare();
   still.addEventListener("change", prepare);
   fine.addEventListener("change", prepare);
-  section.addEventListener("pointerleave", reset);
+  section.addEventListener("pointerleave", () => {
+    // Let existing photos fade out without drawing a line back on re-entry.
+    previous = null;
+  });
   // Place the next photo just under half a photo-width away, even if a
   // fast pointer crosses several gaps between browser events.
   section.addEventListener("pointermove", (event) => {
