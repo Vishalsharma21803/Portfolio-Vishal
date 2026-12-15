@@ -433,3 +433,65 @@ test("story headings rise on entry and the deployment replay shares progress wit
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await page.isVisible(".replay"), false);
 });
+
+test("Swim buddy stays in the header and process illustrations follow the four stages", async (t) => {
+  const page = await visit(t);
+  await page.waitForSelector(".opening", { state: "hidden" });
+  assert.equal(await page.innerText("header .fish-toggle"), "Swim buddy");
+  assert.deepEqual(
+    await page
+      .locator(".step")
+      .evaluateAll((steps) =>
+        steps.map(
+          (step) =>
+            step.querySelector("img")?.getAttribute("src") ||
+            step.querySelector("svg").getAttribute("class"),
+        ),
+      ),
+    ["conversation", "/sketch.webp", "/release.webp", "launch"],
+  );
+  for (const width of [320, 375, 760, 761, 820, 1024, 1051, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const fits = await page.evaluate(() => {
+      const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const toggle = rect(".fish-toggle");
+      return (
+        rect(".logo").right <= toggle.left &&
+        toggle.right < rect(innerWidth > 760 ? "nav" : ".resume").left &&
+        rect(".resume").right <= innerWidth
+      );
+    });
+    assert.ok(fits, "toggle fits at " + width);
+  }
+});
+
+test("a scoped photo trail fades at rest, clears on exit and respects reduced motion", async (t) => {
+  const page = await visit(t);
+  await page.goto(url + "/#intro");
+  await page
+    .locator("#intro")
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  const trail = page.locator("#intro .photo-trail");
+  await trail.evaluate((el) =>
+    Promise.all(Array.from(el.children, (img) => img.decode())),
+  );
+  const count = () =>
+    trail.evaluate((el) => el.getAnimations({ subtree: true }).length);
+  await page.mouse.move(150, 350);
+  await page.mouse.move(940, 420, { steps: 12 });
+  assert.ok((await count()) >= 3);
+  await page.mouse.move(34, 24);
+  assert.equal(await count(), 0);
+  await page.mouse.move(470, 400);
+  assert.ok((await count()) > 0);
+  await page.waitForFunction(
+    () =>
+      !document.querySelector(".photo-trail").getAnimations({ subtree: true })
+        .length,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(650, 470);
+  assert.equal(await count(), 0);
+  await page.click(".columns a");
+  assert.equal(new URL(page.url()).pathname, "/works/shopping-rewards/");
+});

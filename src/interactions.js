@@ -102,12 +102,9 @@ export function initHome() {
     preview.innerHTML = `<div>${item ? '<div class="tile">' + icon(item) + "</div>" : '<img loading="lazy" src="/computer.webp" alt="">'}<p>${text}</p><span class="line">0${i + 1} / 05</span></div>`;
   }
   show(0);
-  get(".orbit").innerHTML = Array.from(
-    { length: 20 },
-    (_, i) => `<ellipse rx="82" ry="33" transform="rotate(${9 * i})"/>`,
-  ).join("");
   const header = get("header");
   const still = matchMedia("(prefers-reduced-motion:reduce)");
+  photoTrail(get("#intro"), still);
   const media = matchMedia(
     "(min-width:960px) and (min-height:700px) and (max-aspect-ratio:2/1) and (prefers-reduced-motion:no-preference)",
   );
@@ -219,4 +216,91 @@ export function initHome() {
     syncVideo();
   }).observe(film);
   document.addEventListener("visibilitychange", syncVideo);
+}
+
+// Reuse the same eight thumbnails. The section clips them and owns all pointer events.
+function photoTrail(section, still) {
+  const layer = section.querySelector(".photo-trail");
+  const photos = [
+    "shoe",
+    "feature-campus",
+    "pasta",
+    "feature-cloud",
+    "deployment-engine",
+    "sketch",
+    "feature-store",
+    "release",
+  ];
+  const fine = matchMedia("(any-pointer:fine)");
+  let previous,
+    count = 0;
+  function reset() {
+    previous = null;
+    layer
+      .getAnimations({ subtree: true })
+      .forEach((animation) => animation.cancel());
+  }
+  function prepare() {
+    reset();
+    if (still.matches || !fine.matches || layer.childElementCount) return;
+    for (const name of photos) {
+      const img = new Image();
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = "/trail/" + name + ".webp";
+      layer.append(img);
+    }
+  }
+  prepare();
+  still.addEventListener("change", prepare);
+  fine.addEventListener("change", prepare);
+  section.addEventListener("pointerleave", reset);
+  section.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || still.matches || !fine.matches) return;
+    if (event.target.closest("a")) {
+      reset();
+      return;
+    }
+    const { clientX: x, clientY: y } = event;
+    const spacing = Math.min(132, Math.max(68, innerWidth * 0.078));
+    if (previous && Math.hypot(x - previous.x, y - previous.y) < spacing)
+      return;
+    const bounds = section.getBoundingClientRect();
+    const photo = layer.children[count % photos.length];
+    const tilt = (count % 2 ? -1 : 1) * (4 + Math.random() * 9);
+    const drift = previous
+      ? Math.max(-48, Math.min(48, (x - previous.x) * 0.3))
+      : 0;
+    previous = { x, y };
+    photo.getAnimations().forEach((animation) => animation.cancel());
+    photo.style.zIndex = ++count;
+    photo.style.left = x - bounds.left + "px";
+    photo.style.top = y - bounds.top + "px";
+    photo.animate(
+      [
+        {
+          opacity: 0,
+          transform: `translate(-50%,-42%) rotate(${tilt * 1.5}deg) scale(.42)`,
+          easing: "cubic-bezier(.16,1,.3,1)",
+        },
+        {
+          offset: 0.26,
+          opacity: 1,
+          transform: `translate(-50%,-50%) rotate(${tilt}deg) scale(1)`,
+        },
+        {
+          offset: 0.41,
+          opacity: 1,
+          transform: `translate(calc(-50% + ${drift * 0.4}px),-54%) rotate(${tilt}deg) scale(1)`,
+          easing: "ease-in",
+        },
+        {
+          opacity: 0,
+          transform: `translate(calc(-50% + ${drift}px),-74%) rotate(${tilt * 1.3}deg) scale(.52)`,
+        },
+      ],
+      { duration: 670 },
+    );
+  });
 }

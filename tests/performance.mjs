@@ -16,7 +16,7 @@ page.on("console", (msg) => {
   if (msg.type() === "error") console.log(msg.text());
 });
 await page.goto("http://127.0.0.1:" + server.address().port);
-for (const id of ["home", "work", "video", "contact"]) {
+for (const id of ["home", "intro", "work", "video", "contact"]) {
   if (id === "video") await page.click(".film");
   else
     await page.evaluate(
@@ -36,9 +36,13 @@ for (const id of ["home", "work", "video", "contact"]) {
           requestAnimationFrame(function tick(now) {
             start ??= now;
             const t = (now - start) / 1000;
-            document.dispatchEvent(
+            (section === "intro"
+              ? document.getElementById("intro")
+              : document
+            ).dispatchEvent(
               new PointerEvent("pointermove", {
                 pointerType: "mouse",
+                bubbles: true,
                 clientX: 680 + 440 * Math.sin(t * 4),
                 clientY: 380 + 190 * Math.cos(t * 6),
               }),

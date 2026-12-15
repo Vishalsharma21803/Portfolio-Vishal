@@ -143,6 +143,15 @@
   letter-spacing: -0.025em;
   font-weight: 510;
 }
+@container (max-width:340px) {
+  .pipeline-strip {
+    gap: 0.64em;
+    padding: 0.9em 1.15em;
+  }
+  .pipeline-strip i {
+    max-width: 1.6em;
+  }
+}
 .pipeline-strip span {
   display: flex;
   gap: 0.45em;

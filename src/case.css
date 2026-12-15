@@ -605,8 +605,9 @@
 .lift-mask {
   display: inline-block;
   vertical-align: bottom;
-  padding: 0.1em 0.07em 0.17em;
-  margin: -0.1em -0.07em -0.17em;
+  padding: 0.1em 0 0.17em;
+  margin: -0.1em 0 -0.17em;
+  overflow-clip-margin: 0.07em;
   overflow: clip;
 }
 .lift-word {

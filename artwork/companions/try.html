@@ -429,7 +429,6 @@ ${face(116, 42)}`,
         y = 0,
         facing = 1,
         hungry = false,
-        done = 0,
         count = 0;
       const svg = (i) =>
         '<svg viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><g class="actor">' +
@@ -520,11 +519,14 @@ ${face(116, 42)}`,
           y += dy * f;
           if (Math.hypot(dx, dy) < 3 || still.matches) {
             hungry = false;
-            done = t;
             pellet.hidden = true;
             react(pet);
             count++;
-            tank.dataset.state = data[active][0] + "  ·  " + count + " snacks";
+            tank.dataset.state =
+              data[active][0] +
+              "  ·  " +
+              count +
+              (count === 1 ? " snack" : " snacks");
             pop.textContent = data[active][5];
             pop.style.left = px + "px";
             pop.style.top = py + "px";

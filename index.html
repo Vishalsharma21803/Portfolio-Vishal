@@ -71,9 +71,31 @@
     </svg>
     <a class="skip" href="#work">Skip to work</a>
     <header>
-      <a class="logo" href="#home" aria-label="VS. — Vishal Sharma home"
-        >VS<span>.</span></a
-      >
+      <div class="brand">
+        <a class="logo" href="#home" aria-label="VS. — Vishal Sharma home"
+          >VS<span>.</span></a
+        >
+        <button
+          class="fish-toggle"
+          aria-pressed="true"
+          aria-label="Swim buddy"
+          title="Toggle swim buddy"
+        >
+          <span>Swim buddy</span><i aria-hidden="true"></i>
+          <svg
+            viewBox="0 0 28 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 12Q16 -1 26 12 16 25 7 12L2 7v10l5-5Z" />
+            <circle cx="20" cy="11" r="1.2" stroke="none" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
       <nav id="navigation" aria-label="Main">
         <a href="#work">Work</a><a href="#services">Services</a
         ><a href="#process">Process</a><a href="#about">About</a
@@ -237,49 +259,44 @@
         <div class="tools" aria-label="Technologies"></div>
         <div class="columns reveal">
           <div>
-            <svg viewBox="0 0 64 52" aria-hidden="true">
-              <rect x="3" y="5" width="54" height="38" rx="5" />
-              <path d="M3 15h54M10 10h1m5 0h1M12 24h14m-14 7h9" />
-              <path class="accent" d="M33 24l24 10-10 3-4 10z" />
-            </svg>
-            <h3>On the screen</h3>
+            <h3><strong>3<em>→</em>24</strong>Stores supported</h3>
+            <img src="/trail/shoe.webp" alt="" loading="lazy" />
             <p>
-              Adding a retailer used to mean shipping a new app. I built a form
-              so the team could add 21 stores themselves.
+              Adding a store used to take an app release. With the portal I
+              built, the team added 21 retailers on their own.
             </p>
             <a class="under" href="/works/shopping-rewards/"
               >Shopping Rewards ↗</a
             >
           </div>
           <div>
-            <svg viewBox="0 0 64 52" aria-hidden="true">
-              <ellipse cx="28" cy="10" rx="22" ry="7" />
-              <path d="M6 10v30c0 9 44 9 44 0V10M6 25c0 9 44 9 44 0" />
-              <path class="accent" d="M43 22h15v23l-7.5-5-7.5 5z" />
-            </svg>
-            <h3>Behind a click</h3>
+            <h3>
+              <strong>100<em>+</em></strong
+              >Recipes published
+            </h3>
+            <img src="/trail/pasta.webp" alt="" loading="lazy" />
             <p>
-              Tap the bookmark on a recipe and it’s yours to find again. I built
-              the API and data model that keep each cook’s favorites together.
+              I built the recipe API so cooks can share a dish, save someone
+              else’s version and find it in their own cookbook.
             </p>
             <a class="under" href="/works/cookeasy/">CookEasy ↗</a>
           </div>
           <div>
-            <svg viewBox="0 0 64 52" aria-hidden="true">
-              <path d="M3 26h13l8-18 12 36 8-18h10" />
-              <circle class="accent" cx="54" cy="26" r="7" />
-            </svg>
-            <h3>After a release</h3>
+            <h3>
+              <strong>10<em>+</em></strong
+              >Projects monitored
+            </h3>
+            <img src="/trail/deployment-engine.webp" alt="" loading="lazy" />
             <p>
-              When a build stalls, the first question is where. I put live
-              pipeline updates and container logs in one place for the team at
-              Sifars.
+              A stalled release used to send us hunting across three platforms.
+              Now we can follow a build straight into its container logs.
             </p>
             <a class="under" href="/works/deployment-control-center/"
               >Deployment Control Center ↗</a
             >
           </div>
         </div>
+        <div class="photo-trail" aria-hidden="true"></div>
       </section>
       <section class="band" id="work">
         <div class="lead reveal">
@@ -313,60 +330,89 @@
           </p>
         </div>
         <div class="steps">
-          <div class="step photo reveal">
-            <img loading="lazy" src="/sketch.webp" alt="" />
+          <div class="step dark reveal">
             <div class="line">01<span>Discovery</span></div>
+            <svg
+              class="conversation"
+              aria-hidden="true"
+              viewBox="0 0 210 148"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="4"
+            >
+              <g transform="rotate(-9 80 56)" stroke="#fff8f1">
+                <path
+                  d="M25 8h89a21 21 0 0 1 21 21v39a21 21 0 0 1-21 21H66l-33 24 2-24H25A21 21 0 0 1 4 68V29A21 21 0 0 1 25 8Z"
+                />
+                <path d="M29 36h78M29 54h34" />
+              </g>
+              <g transform="rotate(8 140 94)">
+                <path
+                  fill="#ff632c"
+                  stroke="#11110f"
+                  d="M104 45h80a22 22 0 0 1 22 22v31a22 22 0 0 1-22 22h-4l3 22-30-22h-49a22 22 0 0 1-22-22V67a22 22 0 0 1 22-22Z"
+                />
+                <g fill="#11110f">
+                  <circle cx="120" cy="82" r="6" />
+                  <circle cx="144" cy="82" r="6" />
+                  <circle cx="168" cy="82" r="6" />
+                </g>
+              </g>
+            </svg>
             <h3>Map it out</h3>
             <p>
-              I walk through the task with the people doing it and sketch where
-              the software can help.
+              I walk through the task with the people doing it and ask where
+              they get stuck.
             </p>
           </div>
-          <div class="step dark reveal">
+          <div class="step photo reveal">
+            <img loading="lazy" src="/sketch.webp" alt="" />
             <div class="line">02<span>Prototype</span></div>
-            <svg
-              aria-hidden="true"
-              class="orbit"
-              viewBox="-100 -100 200 200"
-            ></svg>
             <h3>Test the idea</h3>
             <p>
-              I build a small demo to answer the hardest question before
-              committing to a design.
+              I sketch the flow and build a small demo to answer the hardest
+              question first.
             </p>
           </div>
-          <div class="step paper reveal">
+          <div class="step photo reveal">
+            <img loading="lazy" src="/release.webp" alt="" />
             <div class="line">03<span>Development</span></div>
-            <svg class="circuit" aria-hidden="true" viewBox="0 0 200 136">
-              <defs>
-                <pattern
-                  id="dots"
-                  width="22"
-                  height="22"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <circle cx="11" cy="11" r="2" fill="#aba59e" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#dots)" />
-              <path
-                pathLength="1"
-                d="M11 99H44Q55 99 55 88V44Q55 33 66 33H88Q99 33 99 44V88Q99 99 110 99H132Q143 99 143 88V66Q143 55 154 55H187"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-width="5"
-              />
-            </svg>
             <h3>Build together</h3>
             <p>
               I connect the interface to real data, test edge cases and share
               small changes for review.
             </p>
           </div>
-          <div class="step photo reveal">
-            <img loading="lazy" src="/release.webp" alt="" />
+          <div class="step paper reveal">
             <div class="line">04<span>Production</span></div>
+            <svg
+              class="launch"
+              aria-hidden="true"
+              viewBox="0 0 200 154"
+              fill="none"
+              stroke="#181714"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                stroke="#ff5624"
+                d="M55 99 16 130m52-17-24 19m51-9-35 28M48 81 4 116"
+              />
+              <g>
+                <path
+                  fill="#fff"
+                  d="M74 68Q71 41 35 49q30-34 76-17M110 97q24 14 8 47 43-24 40-67"
+                />
+                <path
+                  fill="#ff642b"
+                  d="m52 80 44 39q84-31 98-115Q109-1 52 80Z"
+                />
+                <circle cx="142" cy="48" r="17" fill="white" />
+                <path d="m135 48 5 5 10-12M73 62l44 46M161 9q2 20 26 29" />
+              </g>
+            </svg>
             <h3>Ship &amp; refine</h3>
             <p>
               I automate the rollout, check the live logs and follow the same
@@ -562,9 +608,7 @@
         ><span>l</span>
       </div>
       <div class="end">
-        <span>© 2026 Vishal Sharma</span
-        ><button class="fish-toggle" aria-pressed="true">Cursor koi</button
-        ><a href="#home">Back to top ↑</a>
+        <span>© 2026 Vishal Sharma</span><a href="#home">Back to top ↑</a>
       </div>
     </footer>
     <dialog aria-labelledby="project-name">
