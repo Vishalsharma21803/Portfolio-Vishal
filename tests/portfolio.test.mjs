@@ -318,3 +318,17 @@ test("the project artwork opens the correct story on touch screens", async (t) =
   await page.tap(".close");
   assert.equal(await page.isVisible("dialog"), false);
 });
+
+test("following the hero link keeps the first case study accessible in a tall desktop viewport", async (t) => {
+  const page = await visit(t, { viewport: { width: 1440, height: 900 } });
+  await page.click(".cta");
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector("#work").getBoundingClientRect().top -
+          (90 - innerWidth * 0.03),
+      ) < 2,
+  );
+  await page.click(".project button");
+  assert.equal(await page.innerText("dialog h2"), "Deployment Control Center");
+});

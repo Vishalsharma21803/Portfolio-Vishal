@@ -127,9 +127,10 @@ stack.innerHTML = work
  <div class="line">0${i + 1} / 04<span>${p.category}</span></div>
  <div><h3>${p.title}</h3><small>${p.role} · ${p.year}</small><p>${p.desc}</p>${tags(p)}</div>
  <div class="result"><div><strong>${p.number}</strong><small>${p.unit}</small></div>
- <button class="action" data-case="${i}" aria-label="View case study for ${p.title}">View case study ${arrow}</button></div>
+ <span class="action" aria-hidden="true">View case study ${arrow}</span></div>
 </div>
 ${cover(p)}
+<button data-case="${i}" aria-label="View case study for ${p.title}"></button>
 </div></div>`,
   )
   .join("");
