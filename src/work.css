@@ -464,7 +464,7 @@ dialog::backdrop {
 html:has(dialog[open]) {
   overflow: hidden;
 }
-dialog form {
+dialog > form[method="dialog"] {
   position: sticky;
   top: 14px;
   height: 0;

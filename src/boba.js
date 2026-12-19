@@ -28,12 +28,23 @@ try {
   enabled = localStorage.getItem("koi") !== "off";
 } catch {}
 
-let frame, nap, last, x, y, targetX, targetY, facing;
+let frame, nap, sulk, last, x, y, targetX, targetY, facing;
+// Missed strawberries make Boba hungry: each miss shrinks it a little and
+// turns it one shade redder. Each strawberry it eats restores one shade.
+const MAX_HUNGER = 5;
+let hunger = 0;
+function setHunger(level) {
+  hunger = Math.max(0, Math.min(MAX_HUNGER, level));
+  pet.style.setProperty("--hunger", hunger);
+  pet.dataset.hunger = hunger;
+}
 let chasing = false;
 let overControl = false;
 function stop() {
   cancelAnimationFrame(frame);
   clearTimeout(nap);
+  clearTimeout(sulk);
+  sulk = null;
   frame = null;
   layer.hidden = true;
   chasing = false;
@@ -42,6 +53,29 @@ function stop() {
     .getAnimations({ subtree: true })
     .forEach((animation) => animation.cancel());
   layer.querySelectorAll(".boba-particle").forEach((el) => el.remove());
+}
+
+// The strawberry vanished before Boba could eat it.
+function miss() {
+  if (layer.hidden || !chasing || sulk) return stop();
+  cancelAnimationFrame(frame);
+  frame = null;
+  chasing = false;
+  document.documentElement.classList.remove("chasing-berry");
+  berry.hidden = true;
+  setHunger(hunger + 1);
+  sprite.animate(
+    [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-2px) rotate(-4deg)", offset: 0.2 },
+      { transform: "translateX(2px) rotate(4deg)", offset: 0.4 },
+      { transform: "translateX(-1px) rotate(-2deg)", offset: 0.6 },
+      { transform: "translateX(0)" },
+    ],
+    { duration: 520, easing: "ease-in-out" },
+  );
+  // Let the visitor see Boba sulk before it swims away.
+  sulk = setTimeout(stop, document.hidden ? 0 : 1100);
 }
 
 function sync() {
@@ -109,6 +143,7 @@ function eat() {
     { duration: 535, easing: "ease-in-out" },
   );
   burst();
+  if (hunger) setHunger(hunger - 1);
   nap = setTimeout(() => pet.classList.add("resting"), 3600);
 }
 
@@ -176,6 +211,10 @@ function follow(event) {
   else if (tx > innerWidth - 64) facing = 1;
   else if (Math.abs(tx - x) > 16) facing = tx > x ? 1 : -1;
 
+  if (sulk) {
+    clearTimeout(sulk);
+    sulk = null;
+  }
   if (!chasing) {
     clearTimeout(nap);
     pet.classList.remove("resting");
@@ -193,21 +232,28 @@ function follow(event) {
 
 for (const type of ["pointermove", "pointerdown"])
   document.addEventListener(type, follow, { passive: true });
-for (const type of [
-  "pointerleave",
-  "pointercancel",
-  "visibilitychange",
-  "dragstart",
-])
+for (const type of ["pointercancel", "dragstart"])
   document.addEventListener(type, stop);
-window.addEventListener("blur", stop);
+// Leaving the window or tab takes the strawberry away before Boba eats it.
+for (const type of ["pointerleave", "visibilitychange"])
+  document.addEventListener(type, miss);
+window.addEventListener("blur", miss);
 window.addEventListener("resize", stop);
 still.addEventListener("change", sync);
 
 // Native dialogs render above the page, including its fixed overlays.
-const dialog = document.querySelector("dialog");
-if (dialog)
-  new MutationObserver(() => {
+const dialogs = Array.from(document.querySelectorAll("dialog"));
+if (dialogs.length) {
+  const syncDialogLayer = () => {
     stop();
-    (dialog.open ? dialog : document.body).append(layer);
-  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+    const openDialog = dialogs.find((d) => d.open);
+    (openDialog || document.body).append(layer);
+    // Keep the contact form free of distractions while someone is typing.
+    layer.style.visibility =
+      openDialog?.id === "contact-dialog" ? "hidden" : "";
+  };
+  const observer = new MutationObserver(syncDialogLayer);
+  dialogs.forEach((d) =>
+    observer.observe(d, { attributes: true, attributeFilter: ["open"] }),
+  );
+}

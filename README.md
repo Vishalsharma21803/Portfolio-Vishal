@@ -9,6 +9,10 @@ npm ci
 npm run dev
 ```
 
+## Contact form
+
+The “Write to me” button opens a form that delivers messages to the owner’s Gmail through [Web3Forms](https://web3forms.com). Copy [.env.example](.env.example) to `.env` and set `VITE_WEB3FORMS_KEY` to the Web3Forms access key before `npm run build`; the key is embedded in the client bundle by design and only routes mail to the registered inbox. `.env` is gitignored. In CI, add the key as the `VITE_WEB3FORMS_KEY` repository secret. Without a key the form falls back to opening the visitor’s email app. Web3Forms rejects headless browser user agents, so automated tests mock the endpoint.
+
 ## Test and serve
 
 ```sh
@@ -37,5 +41,5 @@ On static hosting, publish only `dist/` at the site root. Preserve the headers i
 - Edit the introduction, availability, social links, biography, experience and contact information in [index.html](index.html). Project details live in [src/projects.js](src/projects.js). [src/case-page.js](src/case-page.js) renders the case studies. The Vite plugin in [vite.config.js](vite.config.js) serves them in development and generates static pages under `dist/works/` when building. [src/home-page.js](src/home-page.js) renders the project list, services, tool logos and cards during the build. Keep these inputs limited to trusted local content. [src/interactions.js](src/interactions.js) and [src/work.js](src/work.js) enhance those elements in the browser.
 - The cover images are concept mockups. Original artwork and generation prompts are in [artwork](artwork/prompt.md).
 - [src/boba.js](src/boba.js) animates the F4 jelly ghost and its strawberry cursor. The Boba toggle in the header remembers the preference locally, including earlier opt-outs. The companion pauses outside the page and respects reduced motion. The contact printer uses [src/printer.css](src/printer.css) and [src/interactions.js](src/interactions.js). Update [the downloadable vCard](public/Vishal-Sharma.vcf) when changing the printed contact details. The [initial previews](artwork/companions/try.html) and [pixel swimmer experiments](artwork/companions/arcade.html) are separate from the public site.
-- The About section uses [the mountain portrait](public/vishal-mountain.jpg). CSS frames the original photo without color or brightness filters. The hero illustration has pointer and scroll parallax.
+- The About section uses [the hillside portrait](public/vishal-about.jpg). CSS frames the original photo without color or brightness filters. The hero illustration has pointer and scroll parallax.
 - Serve only the built dist directory. The public one-page PDF includes email and phone details. The private master résumé and raw media stay outside the build. The preview server asks crawlers to skip indexing.

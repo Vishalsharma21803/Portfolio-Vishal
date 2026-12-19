@@ -6,3 +6,6 @@ Images/
 *.log
 portfolio-site.zip
 .test-dist/
+.env
+.env.*
+!.env.example

@@ -52,6 +52,16 @@ export const work = [
       "I designed the recipe, comment and favorites models in MongoDB. Express handles search and filtering, Cloudinary stores the photos and protected routes check who can edit each recipe.",
     result:
       "The catalog grew to over a hundred recipes. Cooks can share a dish, talk about it in the comments and keep a personal list of favorites. I deployed CookEasy on Render with a custom domain.",
+    links: [
+      {
+        label: "Frontend on GitHub",
+        href: "https://github.com/vishalsharma21803/CookEasy-Frontend",
+      },
+      {
+        label: "Backend on GitHub",
+        href: "https://github.com/vishalsharma21803/CookEasy-Backend",
+      },
+    ],
   },
   {
     title: "Accounting Portal",

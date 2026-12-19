@@ -11,6 +11,13 @@
       name="description"
       content="Vishal Sharma, full-stack developer and software engineer at Sifars, India. Explore my work in React, Node.js, TypeScript and cloud infrastructure."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vishal Sharma — Full-Stack Developer" />
+    <meta
+      property="og:description"
+      content="Vishal Sharma, full-stack developer and software engineer at Sifars, India. Explore my work in React, Node.js, TypeScript and cloud infrastructure."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Vishal Sharma — Full-Stack Developer</title>
     <link rel="icon" href="/vs.svg" />
     <link
@@ -138,7 +145,7 @@
         <a class="nav-fallback" href="#page">Close menu</a>
       </nav>
       <a class="resume pill" href="/Vishal-Sharma-Resume.pdf" download
-        >Resume <svg class="icon"><use href="#download" /></svg
+        >Résumé <svg class="icon"><use href="#download" /></svg
       ></a>
       <button
         class="menu"
@@ -270,8 +277,8 @@
           <div>
             <h2>Selected work<sup>({{featuredCount}})</sup></h2>
             <p>
-              {{featuredLabel}} projects, from a live deployment dashboard to a
-              recipe book.
+              {{featuredLabel}} projects, from a live deployment dashboard to an
+              accounting portal.
             </p>
           </div>
           <a class="action dark" id="all" href="#project-list">
@@ -394,10 +401,10 @@
       <section id="about" class="band about">
         <div class="about-photo reveal">
           <img
-            src="/vishal-mountain.jpg"
-            alt="Vishal Sharma in a blue varsity jacket in a green mountain valley"
-            width="1600"
-            height="1442"
+            src="/vishal-about.jpg"
+            alt="Vishal Sharma smiling outdoors with misty mountains behind him"
+            width="560"
+            height="672"
             loading="lazy"
           />
         </div>
@@ -431,13 +438,19 @@
           <p>
             My first software internship was at Macbease, building tools for
             college communities. Outside work, I’ve solved 400+ problems on
-            <a class="under" href="https://leetcode.com/u/vishal2003ggg/"
+            <a
+              class="under"
+              href="https://leetcode.com/u/vishal2003ggg/"
+              target="_blank"
+              rel="noopener"
               >LeetCode</a
             >
             and
             <a
               class="under"
               href="https://www.geeksforgeeks.org/profile/vishal23s8v/"
+              target="_blank"
+              rel="noopener"
               >GeeksforGeeks</a
             >.
           </p>
@@ -450,11 +463,9 @@
         </div>
         <div class="cv reveal">
           <div class="file dark">
-            <div class="line">
-              Vishal Sharma <svg class="icon"><use href="#download" /></svg>
-            </div>
+            <div class="line">Vishal Sharma <span>Résumé</span></div>
             <h3>Full-stack developer &amp; software engineer.</h3>
-            <div>
+            <div class="file-actions">
               <a class="action" href="/Vishal-Sharma-Resume.pdf" download
                 >Download résumé <svg class="icon"><use href="#download" /></svg
               ></a>
@@ -506,9 +517,17 @@
             <div>
               <small>Tools</small>
               <div class="tags">
-                <span>TypeScript</span><span>React</span><span>Node.js</span
-                ><span>PostgreSQL</span><span>Docker</span
-                ><span>Azure Pipelines</span>
+                <span>TypeScript</span><span>JavaScript</span><span>C++</span
+                ><span>SQL</span><span>React</span><span>Vite</span
+                ><span>Tailwind CSS</span><span>Node.js</span
+                ><span>Express</span><span>REST APIs</span
+                ><span>WebSockets</span><span>PostgreSQL</span
+                ><span>MongoDB</span><span>MySQL</span><span>Firebase</span
+                ><span>Docker</span><span>Docker Compose</span
+                ><span>Azure Pipelines</span><span>Microsoft Azure</span
+                ><span>AWS (EC2)</span><span>Linode</span><span>Nginx</span
+                ><span>Linux</span><span>Git &amp; GitHub</span
+                ><span>Cloudinary</span><span>Postman</span>
               </div>
             </div>
           </div>
@@ -590,9 +609,22 @@
           </div>
           <div>
             <h3>Elsewhere</h3>
-            <a href="https://github.com/vishalsharma21803">GitHub ↗</a
-            ><a href="https://linkedin.com/in/vishalsharma9982">LinkedIn ↗</a
-            ><a href="https://leetcode.com/u/vishal2003ggg/">LeetCode ↗</a>
+            <a
+              href="https://github.com/vishalsharma21803"
+              target="_blank"
+              rel="noopener"
+              >GitHub ↗</a
+            ><a
+              href="https://linkedin.com/in/vishalsharma9982"
+              target="_blank"
+              rel="noopener"
+              >LinkedIn ↗</a
+            ><a
+              href="https://leetcode.com/u/vishal2003ggg/"
+              target="_blank"
+              rel="noopener"
+              >LeetCode ↗</a
+            >
           </div>
         </div>
       </div>
@@ -601,15 +633,222 @@
         ><span>l</span>
       </div>
       <div class="end">
-        <span>© 2026 Vishal Sharma</span><a href="#home">Back to top ↑</a>
+        <span>© <span data-year>2026</span> Vishal Sharma</span
+        ><a href="#home">Back to top ↑</a>
       </div>
     </footer>
-    <dialog aria-labelledby="project-name">
+    <dialog id="projects-dialog" aria-labelledby="project-name">
       <form method="dialog">
         <button class="close" aria-label="Close projects">
           <svg class="icon"><use href="#close" /></svg>
         </button>
       </form>
+    </dialog>
+    <dialog
+      id="contact-dialog"
+      class="contact-dialog"
+      aria-labelledby="contact-dialog-title"
+    >
+      <form method="dialog" class="contact-bar">
+        <span class="line" aria-hidden="true">Contact form</span>
+        <button class="close" aria-label="Close contact form">
+          <svg class="icon"><use href="#close" /></svg>
+        </button>
+      </form>
+      <div class="contact-sheet">
+        <div class="contact-form-wrap">
+          <div class="contact-head stagger" style="--step: 0">
+            <h2 id="contact-dialog-title">Let’s talk</h2>
+            <p>
+              Fill in the three short steps below and your message goes straight
+              to my inbox. I usually reply within a day.
+            </p>
+          </div>
+          <form id="contact-form" novalidate>
+            <p class="required-note stagger" style="--step: 1">
+              Fields marked <span aria-hidden="true">*</span> are required.
+            </p>
+            <input type="hidden" name="topic" value="Full-time role" />
+            <input
+              class="botcheck"
+              type="checkbox"
+              name="botcheck"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+            />
+            <fieldset class="form-step topic-group stagger" style="--step: 1">
+              <legend>
+                <span class="step-no" aria-hidden="true">1</span>
+                What’s this about?
+              </legend>
+              <div class="topic-pills" role="group" aria-label="Topic">
+                <button
+                  type="button"
+                  data-topic="Full-time role"
+                  aria-pressed="true"
+                >
+                  Full-time role
+                </button>
+                <button
+                  type="button"
+                  data-topic="Freelance / Project"
+                  aria-pressed="false"
+                >
+                  Freelance / Project
+                </button>
+                <button
+                  type="button"
+                  data-topic="Just saying hi"
+                  aria-pressed="false"
+                >
+                  Just saying hi
+                </button>
+              </div>
+            </fieldset>
+            <fieldset class="form-step stagger" style="--step: 2">
+              <legend>
+                <span class="step-no" aria-hidden="true">2</span>
+                How can I reach you?
+              </legend>
+              <div class="contact-grid">
+                <div class="field">
+                  <label for="cf-name"
+                    >Your name
+                    <span class="req" aria-hidden="true">*</span></label
+                  >
+                  <div class="input-wrap">
+                    <input
+                      id="cf-name"
+                      name="name"
+                      type="text"
+                      required
+                      maxlength="100"
+                      autocomplete="name"
+                      placeholder="e.g. Alex Rivera"
+                      aria-describedby="cf-name-err"
+                    />
+                    <span class="ink-bar" aria-hidden="true"></span>
+                  </div>
+                  <span class="field-error" id="cf-name-err"></span>
+                </div>
+                <div class="field">
+                  <label for="cf-email"
+                    >Your email address
+                    <span class="req" aria-hidden="true">*</span></label
+                  >
+                  <div class="input-wrap">
+                    <input
+                      id="cf-email"
+                      name="email"
+                      type="email"
+                      required
+                      maxlength="160"
+                      autocomplete="email"
+                      inputmode="email"
+                      spellcheck="false"
+                      placeholder="you@company.com"
+                      aria-describedby="cf-email-help cf-email-err"
+                    />
+                    <span class="ink-bar" aria-hidden="true"></span>
+                  </div>
+                  <span class="field-help" id="cf-email-help"
+                    >I’ll reply to this address. It’s never shared.</span
+                  >
+                  <span class="field-error" id="cf-email-err"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cf-company"
+                  >Company or role <small>Optional</small></label
+                >
+                <div class="input-wrap">
+                  <input
+                    id="cf-company"
+                    name="company"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="organization"
+                    placeholder="e.g. Technical recruiter at Acme"
+                    aria-describedby="cf-company-help"
+                  />
+                  <span class="ink-bar" aria-hidden="true"></span>
+                </div>
+                <span class="field-help" id="cf-company-help"
+                  >Helps me understand who I’m talking to.</span
+                >
+              </div>
+            </fieldset>
+            <fieldset class="form-step stagger" style="--step: 3">
+              <legend>
+                <span class="step-no" aria-hidden="true">3</span>
+                Your message
+              </legend>
+              <div class="field">
+                <div class="field-head">
+                  <label for="cf-message"
+                    >Message
+                    <span class="req" aria-hidden="true">*</span></label
+                  >
+                  <span class="char-count" id="cf-message-count">0 / 1500</span>
+                </div>
+                <div class="input-wrap">
+                  <textarea
+                    id="cf-message"
+                    name="message"
+                    required
+                    maxlength="1500"
+                    placeholder="Hi Vishal, I’m hiring for…"
+                    aria-describedby="cf-message-help cf-message-count cf-message-err"
+                  ></textarea>
+                  <span class="ink-bar" aria-hidden="true"></span>
+                </div>
+                <span class="field-help" id="cf-message-help"
+                  >Tip: mention the role, team, location and how to take the
+                  next step.</span
+                >
+                <span class="field-error" id="cf-message-err"></span>
+              </div>
+            </fieldset>
+            <div class="form-footer stagger" style="--step: 4">
+              <button type="submit" class="send-btn">
+                <span class="send-label">Send message</span>
+                <span class="send-badge" aria-hidden="true">
+                  <svg class="plane" viewBox="0 0 24 24">
+                    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
+                  </svg>
+                </span>
+              </button>
+              <div class="form-status" role="status" aria-live="polite"></div>
+            </div>
+            <!--email_off-->
+            <p class="form-alt stagger" style="--step: 5">
+              Prefer your own email app? Write to
+              <a href="mailto:vishal2003ggg@gmail.com"
+                >vishal2003ggg@gmail.com</a
+              >
+            </p>
+            <!--/email_off-->
+          </form>
+        </div>
+        <div class="contact-success" hidden>
+          <div class="success-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3>Message sent!</h3>
+          <p class="success-summary">Your note is on its way to my inbox.</p>
+          <div class="success-actions">
+            <button type="button" class="send-btn done-btn">
+              <span>Back to portfolio</span>
+            </button>
+            <button type="button" class="ghost-btn send-another">
+              Send another
+            </button>
+          </div>
+        </div>
+      </div>
     </dialog>
   </body>
 </html>

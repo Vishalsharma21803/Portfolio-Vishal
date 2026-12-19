@@ -139,3 +139,46 @@
     opacity: 1;
   }
 }
+
+/* Hunger: every missed strawberry shrinks Boba a little and shifts it one
+   shade toward red (--hunger goes 0–5). Eating walks it back. */
+.companion {
+  --hunger: 0;
+  --red: calc(var(--hunger) * 18%);
+}
+.companion svg {
+  scale: calc(1 - var(--hunger) * 0.07);
+  transition: scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.companion svg path {
+  transition:
+    fill 0.6s ease,
+    stroke 0.6s ease;
+}
+.companion path[fill="#ff8cc8"] {
+  fill: color-mix(in srgb, #ff8cc8, #ff2d2d var(--red));
+}
+.companion path[fill="#ffd5ed"] {
+  fill: color-mix(in srgb, #ffd5ed, #ffb0a6 var(--red));
+}
+.companion path[fill="#f47ab7"] {
+  fill: color-mix(in srgb, #f47ab7, #e0242c var(--red));
+}
+.companion path[fill="#da57aa"] {
+  fill: color-mix(in srgb, #da57aa, #b3121c var(--red));
+}
+.companion path[fill="#bf83ed"] {
+  fill: color-mix(in srgb, #bf83ed, #d4323a var(--red));
+}
+.companion path[fill="#e13e83"] {
+  fill: color-mix(in srgb, #e13e83, #a80d17 var(--red));
+}
+.companion path[stroke="#532057"] {
+  stroke: color-mix(in srgb, #532057, #5a1414 var(--red));
+}
+.companion path[stroke="#65244d"] {
+  stroke: color-mix(in srgb, #65244d, #5a1414 var(--red));
+}
+.companion path[stroke="#562258"] {
+  stroke: color-mix(in srgb, #562258, #5a1414 var(--red));
+}

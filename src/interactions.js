@@ -25,7 +25,7 @@ export function initHome() {
       b.append(...link.childNodes);
       link.replaceWith(b);
       b.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse") show(i);
+        if (e.pointerType === "mouse" && innerWidth > 760) show(i);
       });
       b.onfocus = () => show(i);
       b.onclick = () => {
@@ -45,6 +45,16 @@ export function initHome() {
   }
   show(0);
   const header = get("header");
+  const navLinks = Array.from(
+    document.querySelectorAll('header nav a:not(.nav-fallback)[href^="#"]'),
+  );
+  const trackedSections = navLinks
+    .map((link) => ({
+      link,
+      section: get(link.getAttribute("href")),
+    }))
+    .filter((entry) => entry.section);
+  let activeNav = null;
   const still = matchMedia("(prefers-reduced-motion:reduce)");
   photoTrail(get("#intro"), still);
   contactPrinter(get(".contact-printer"), still);
@@ -97,6 +107,20 @@ export function initHome() {
       );
     }
     header.classList.toggle("compact", scrollY > 95);
+    const probe = innerHeight * 0.35;
+    let currentNav = null;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 40) {
+      currentNav = trackedSections.at(-1)?.link ?? null;
+    } else {
+      for (const { link, section } of trackedSections) {
+        if (section.getBoundingClientRect().top <= probe) currentNav = link;
+      }
+    }
+    if (currentNav !== activeNav) {
+      activeNav?.removeAttribute("aria-current");
+      currentNav?.setAttribute("aria-current", "location");
+      activeNav = currentNav;
+    }
     slides.slice(0, -1).forEach((slide, i) => {
       const value = pin
         ? Math.max(0, Math.min(1, (heights[i] + 84 - tops[i + 1]) / heights[i]))

@@ -108,6 +108,13 @@
 .chapter .tags {
   margin-top: 1.6em;
 }
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em 1.8em;
+  margin-top: 1.4em;
+  font-size: clamp(15px, 1.2vw, 22px);
+}
 .showcase {
   margin-block: var(--space) 0;
 }
@@ -266,7 +273,7 @@
   font-family: Georgia, serif;
   color: var(--theme);
 }
-.sample-image,
+.sample-media,
 .sample-graph,
 .sample-book,
 .sample-ring {
@@ -274,10 +281,36 @@
   margin: 3cqw 0;
   width: 100%;
   border-radius: 1.3cqw;
-  object-fit: cover;
+  overflow: hidden;
+}
+.browser .sample-media {
+  height: 30cqw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .sample-image {
-  object-position: 50% 49%;
+  display: block;
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 14% 86%,
+    transparent
+  );
+}
+.study-rewards :is(.sample-media, .saved-dish) {
+  background: radial-gradient(circle, #c80504 0%, #ad0203 70%, #9b0103 100%);
+}
+.study-cook :is(.sample-media, .saved-dish) {
+  background: linear-gradient(135deg, #e7bf41, #f1ca52);
+}
+.study-store .sample-media {
+  background: linear-gradient(135deg, #a7acd4, #9ca2ce);
 }
 .sample-graph {
   background: repeating-linear-gradient(#1111 0 1px, transparent 1px 24%);
@@ -336,10 +369,38 @@
 .phone .sample-row {
   padding: 6cqw 0;
 }
-.phone :is(.sample-image, .sample-graph, .sample-ring, .sample-book) {
+.phone :is(.sample-media, .sample-graph, .sample-ring, .sample-book) {
   height: 60cqw;
   margin-block: 8cqw;
   border-radius: 4cqw;
+}
+.phone .sample-media,
+.phone .detail:has(.saved-dish) {
+  height: 68cqw;
+}
+.phone .sample-media {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.phone .sample-image {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12% 88%,
+    transparent
+  );
+}
+.study-store .phone .sample-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: none;
 }
 .phone .sample-ring {
   width: 60cqw;
@@ -558,10 +619,34 @@
 .detail .saved-dish {
   position: relative;
 }
+.browser .detail:has(.saved-dish) {
+  height: 30cqw;
+}
 .saved-dish img {
   height: 100%;
-  width: 100%;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(to right, transparent, black 9% 91%, transparent);
+}
+.phone .saved-dish img {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12% 88%,
+    transparent
+  );
+}
+.phone .saved-dish b {
+  top: 0.65em;
+  right: 0.65em;
+  padding: 0.4em 0.78em;
+  font-size: 0.78em;
 }
 .saved-dish b {
   position: absolute;

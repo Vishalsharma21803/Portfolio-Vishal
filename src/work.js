@@ -1,7 +1,7 @@
 import "./work.css";
 export function initWork() {
   const stack = document.querySelector(".projects");
-  const dialog = document.querySelector("dialog");
+  const dialog = document.querySelector("#projects-dialog");
   const trigger = document.querySelector("#all");
   const article = document.querySelector("#project-list");
   if (typeof dialog.showModal === "function") {

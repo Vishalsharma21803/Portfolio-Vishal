@@ -66,14 +66,14 @@ const notes = {
         "Rigatoni alla vodka",
         "Recipe book",
         "Search and filters narrow down the catalog. Each recipe brings the photo, ingredients and steps together, with comments for the next cook.",
-        ["Prep time|10 min", "Cook time|15 min", "Servings|2"],
+        ["Prep time|10 min", "Cook time|20 min", "Servings|4"],
       ],
       [
         "Save a favorite",
         "My cookbook",
         "Saved recipes",
         "A saved recipe links the cook to the original dish. They can return to it from their own collection while the author keeps control of edits.",
-        ["Rigatoni|25 min", "Lemon spaghetti|20 min", "Pesto gnocchi|30 min"],
+        ["Rigatoni|30 min", "Lemon spaghetti|20 min", "Pesto gnocchi|30 min"],
       ],
     ],
     foot: "A cookbook people can add to",
@@ -93,7 +93,7 @@ const notes = {
         "Upcoming deadlines",
         "Work queue",
         "Deadline-based priority surfaces the most time-sensitive records. A staff member can check what needs attention before opening the full record.",
-        ["Record 028|Today", "Record 031|Tomorrow", "Record 039|Friday"],
+        ["Record 028|Today", "Record 031|Tomorrow", "Record 047|Friday"],
       ],
       [
         "Track progress",
@@ -138,12 +138,12 @@ const notes = {
       "A single place to find and read documentation for a college community platform.",
     brief:
       "The answers were already there, scattered across Markdown files. Finding the right file and knowing where to go next were the hard parts.",
-    alt: "A documentation site on a laptop looking out over a campus",
+    alt: "A Macbease documentation site on a laptop looking out over a campus",
     color: "#2655a3",
     paper: "#d7e6f5",
     brand: "Campus Docs",
-    number: "01",
-    unit: "documentation hub",
+    number: "3",
+    unit: "ways to navigate the docs",
     views: [
       [
         "Browse topics",
@@ -160,7 +160,7 @@ const notes = {
         ["Previous|Introduction", "Reading|Events", "Next|Participation"],
       ],
     ],
-    foot: "Two ways to find an answer",
+    foot: "Three ways to find an answer",
   },
   store: {
     intro:
@@ -221,7 +221,7 @@ function screen(d, v, i, phone) {
     100,
   ];
   const graph = visual
-    ? `<img loading="lazy" class="sample-image" src="/${visual}.webp" alt="">`
+    ? `<div class="sample-media"><img loading="lazy" class="sample-image" src="/${visual}.webp" alt=""></div>`
     : d.scene === "campus"
       ? `<div class="sample-book"><svg viewBox="0 0 120 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 42h96M21 42V20l39-16 39 16v22M21 20h78M57 13h6M32 26v12m11-12v12m11-12v12m11-12v12m11-12v12m11-12v12"/></svg></div>`
       : d.scene === "records"
@@ -244,32 +244,32 @@ function screen(d, v, i, phone) {
 function releaseDemo() {
   const stages = [
     [
+      "Webhook",
+      "00:02",
+      "Azure DevOps webhook received (main)",
+      "M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 9a9 9 0 0 1-9 9",
+    ],
+    [
       "Build",
       "00:24",
-      "Built stores-api from main",
+      "Built Docker images via Compose",
       "M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10",
     ],
     [
-      "Test",
-      "00:38",
-      "Passed 42 checks",
-      "M9 3h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3 M8 14h8",
-    ],
-    [
-      "Publish",
-      "00:51",
-      "Published image v2.8.1",
+      "Push",
+      "00:46",
+      "Published image to Azure Container Registry",
       "M12 16V3 M7 8l5-5 5 5 M4 15v5h16v-5",
     ],
     [
       "Deploy",
-      "01:04",
+      "01:02",
       "Container healthy · HTTP 200",
       "M2 12h5l3-8 4 16 3-8h5",
     ],
   ];
   return `<div class="release-demo">
-    <div class="release-bar"><div><small>PRODUCTION　/　MAIN</small><strong>stores-api <span>v2.8.1</span></strong></div>
+    <div class="release-bar"><div><small>PRODUCTION　/　MAIN</small><strong>platform-api <span>main</span></strong></div>
     <button type="button" class="replay">↻ Replay</button></div>
     <div class="pipeline">${stages.map(([label, , , path]) => `<div class="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</div>`).join("")}</div>
     <div class="terminal"><div class="release-status" aria-live="polite">Release healthy</div>
@@ -296,7 +296,7 @@ function story(p) {
  <dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
  </section>
  <section class="chapter"><h2>The brief</h2><p>${d.brief}</p></section>
- <section class="chapter"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${d.tech.map((t) => `<span>${t}</span>`).join("")}</div></div></section>
+ <section class="chapter"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${d.tech.map((t) => `<span>${t}</span>`).join("")}</div>${d.links?.length ? `<div class="project-links">${d.links.map((l) => `<a class="under" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}</div>` : ""}</div></section>
  <section class="showcase">
  <div class="lead"><h2>Inside the project</h2><p>${p.scene === "deploy" ? "Follow a simulated release from build to health check. Replay it or inspect the service logs." : "Explore two parts of the workflow. These are concept views with sample data."}</p></div>
  <div class="scenes" role="group" aria-label="Choose a workflow">
@@ -341,6 +341,18 @@ export function casePage(template, project) {
     "content",
   ).value = notes[project.scene].intro;
   attr(
+    required(head, "meta", (n) => attr(n, "property")?.value === "og:title"),
+    "content",
+  ).value = `${project.title} — Vishal Sharma`;
+  attr(
+    required(
+      head,
+      "meta",
+      (n) => attr(n, "property")?.value === "og:description",
+    ),
+    "content",
+  ).value = notes[project.scene].intro;
+  attr(
     required(
       head,
       "link",
@@ -352,7 +364,6 @@ export function casePage(template, project) {
 
   const main = required(body, "main");
   const opening = required(body, "div", (n) => has(n, "opening"));
-  const dialog = required(body, "dialog");
   const header = required(body, "header");
   const classes = attr(header, "class");
   if (classes) classes.value += " compact";
@@ -370,15 +381,19 @@ export function casePage(template, project) {
         else if (
           href.value.startsWith("#") &&
           !["#navigation", "#page"].includes(href.value)
-        )
+        ) {
+          if (node.tagName === "nav" && href.value === "#work") {
+            child.attrs.push({ name: "aria-current", value: "page" });
+          }
           href.value = "/" + href.value;
+        }
       }
       if (child !== main) updateLinks(child);
     }
   }
   updateLinks(body);
   body.childNodes = body.childNodes.filter(
-    (n) => n !== dialog && n !== opening,
+    (n) => n.tagName !== "dialog" && n !== opening,
   );
   body.childNodes[body.childNodes.indexOf(main)] = parseFragment(
     story(project),

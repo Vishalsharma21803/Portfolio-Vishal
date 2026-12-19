@@ -49,6 +49,7 @@ test("production assets and privacy boundary", async () => {
     "/Images/",
     "/vishal.webp",
     "/vishal-lakeside.jpg",
+    "/vishal-mountain.jpg",
     "/turn.mp4",
     "/src/main.js",
     "/package.json",
@@ -59,11 +60,11 @@ test("production assets and privacy boundary", async () => {
   const pdf = await fetch(url + "/Vishal-Sharma-Resume.pdf");
   assert.equal(pdf.headers.get("content-type"), "application/pdf");
   assert.equal((await pdf.arrayBuffer()).byteLength, 67131);
-  const portrait = await fetch(url + "/vishal-mountain.jpg");
+  const portrait = await fetch(url + "/vishal-about.jpg");
   assert.equal(portrait.headers.get("content-type"), "image/jpeg");
   assert.deepEqual(
     Buffer.from(await portrait.arrayBuffer()),
-    await readFile("public/vishal-mountain.jpg"),
+    await readFile("public/vishal-about.jpg"),
   );
 });
 test("desktop navigation, download, intro links, and clipboard", async (t) => {
@@ -100,11 +101,11 @@ test("desktop navigation, download, intro links, and clipboard", async (t) => {
   await page.click(".end a:last-child");
   assert.equal(await page.evaluate(() => scrollY), 0);
 });
-test("About shows only the mountain photo with no playback controls", async (t) => {
+test("About shows only the cropped portrait with no playback controls", async (t) => {
   const page = await visit(t);
   const photo = page.locator("#about img");
   assert.equal(await photo.count(), 1);
-  assert.equal(await photo.getAttribute("src"), "/vishal-mountain.jpg");
+  assert.equal(await photo.getAttribute("src"), "/vishal-about.jpg");
   assert.match(await photo.getAttribute("alt"), /Vishal Sharma/);
   assert.equal(await page.locator("#about :is(button, video)").count(), 0);
   await photo.scrollIntoViewIfNeeded();
@@ -125,7 +126,7 @@ test("About shows only the mountain photo with no playback controls", async (t) 
   );
   assert.deepEqual(
     await photo.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
-    [1600, 1442],
+    [560, 672],
   );
 });
 test("mobile navigation, services and saving the contact with reduced motion", async (t) => {
@@ -204,6 +205,52 @@ test("the contact printer feeds once, replays on tap or keyboard and stops with 
       .evaluate((el) => getComputedStyle(el).transform),
     "none",
   );
+});
+
+test("Boba shrinks and reddens after missed strawberries and recovers by eating", async (t) => {
+  const page = await visit(t);
+  const hunger = () =>
+    page.evaluate(() => {
+      const pet = document.querySelector(".companion");
+      return {
+        level: Number(pet.dataset.hunger || 0),
+        scale: Number(getComputedStyle(pet.querySelector("svg")).scale),
+      };
+    });
+  const missOnce = async () => {
+    await page.mouse.move(200, 200);
+    await page.mouse.move(700, 450, { steps: 2 });
+    await page.evaluate(() =>
+      document.dispatchEvent(new PointerEvent("pointerleave")),
+    );
+    // Boba stays visible briefly to sulk, then leaves.
+    assert.equal(await page.isVisible(".companion"), true);
+    assert.equal(await page.isVisible(".berry"), false);
+    await page.waitForSelector(".boba-layer", { state: "hidden" });
+  };
+  assert.equal((await hunger()).level, 0);
+  await missOnce();
+  assert.equal((await hunger()).level, 1);
+  for (let i = 0; i < 6; i++) await missOnce();
+  // Capped at five shades.
+  assert.equal((await hunger()).level, 5);
+  await page.waitForFunction(
+    () =>
+      Number(getComputedStyle(document.querySelector(".companion svg")).scale) <
+      0.7,
+  );
+  const red = await page.evaluate(
+    () =>
+      getComputedStyle(
+        document.querySelector('.companion path[fill="#ff8cc8"]'),
+      ).fill,
+  );
+  assert.notEqual(red, "rgb(255, 140, 200)");
+  // A strawberry it eats walks the hunger back one shade.
+  await page.mouse.move(300, 300);
+  await page.mouse.move(600, 420, { steps: 4 });
+  await page.waitForSelector(".pixel-heart");
+  assert.equal((await hunger()).level, 4);
 });
 
 test("Boba eats a strawberry, clears the pointer and remembers the header setting", async (t) => {
@@ -337,6 +384,14 @@ async function checkAccessibility(page) {
 
 test("services with hover and keyboard, project index and résumé links", async (t) => {
   const page = await visit(t, { reducedMotion: "reduce" });
+  assert.equal(await page.locator(".preview img").count(), 0);
+  const expectedTiles = [
+    ["React", "TypeScript"],
+    ["Node.js", "Express", "Firebase"],
+    ["PostgreSQL", "MongoDB"],
+    ["Docker", "AWS", "Azure"],
+    ["Git", "GitHub", "Postman"],
+  ];
   for (const [i, button] of (
     await page.locator(".skills button").all()
   ).entries()) {
@@ -346,22 +401,59 @@ test("services with hover and keyboard, project index and résumé links", async
     assert.ok(
       (await page.innerText(".preview")).includes("0" + (i + 1) + " / 05"),
     );
+    const labels = await page
+      .locator(".preview > div:not([hidden]) .tile span")
+      .allInnerTexts();
+    assert.deepEqual(labels, expectedTiles[i]);
   }
+  assert.equal(await page.locator(".file .line svg").count(), 0);
+  assert.ok((await page.locator(".timeline .tags span").count()) >= 20);
   assert.equal(
     await page.getAttribute(".file .under", "href"),
     "/Vishal-Sharma-Resume.pdf",
   );
+  for (const [id, label] of [
+    ["#work", "Work"],
+    ["#services", "Services"],
+    ["#process", "Process"],
+    ["#about", "About"],
+    ["#contact", "Contact"],
+  ]) {
+    await page
+      .locator(id)
+      .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await page.waitForFunction(
+      (expected) =>
+        document
+          .querySelector('header nav a[aria-current="location"]')
+          ?.textContent.trim() === expected,
+      label,
+    );
+  }
   assert.ok((await page.innerText(".local time")).length > 3);
   await page.click("#all");
   assert.equal(await page.locator(".index-row").count(), 7);
   await page.locator(".index-row").last().click();
   assert.equal(await page.innerText("h1"), "Electronics Store");
+  assert.equal(
+    await page.locator('header nav a[aria-current="page"]').innerText(),
+    "Work",
+  );
+  assert.equal(
+    await page
+      .locator(".browser .sample-image")
+      .evaluate((img) => getComputedStyle(img).objectFit),
+    "contain",
+  );
   await page.click(".following");
   assert.equal(await page.innerText("h1"), "Deployment Control Center");
   await page.click(".case-start a");
-  assert.equal(await page.locator("dialog[open] .index-row").count(), 7);
+  assert.equal(
+    await page.locator("#projects-dialog[open] .index-row").count(),
+    7,
+  );
   await page.keyboard.press("Escape");
-  assert.equal(await page.isVisible("dialog"), false);
+  assert.equal(await page.isVisible("#projects-dialog"), false);
 });
 test("desktop project stack stays interactive in motion", async (t) => {
   const page = await visit(t);
@@ -558,8 +650,20 @@ test("story headings rise on entry and the deployment replay shares progress wit
   await page.click(".scenes button:last-child");
   assert.equal(await page.locator(".terminal .received").count(), 4);
   assert.match(await page.innerText(".terminal"), /HTTP 200/);
+  assert.doesNotMatch(
+    await page.innerText(".release-demo"),
+    /\bTest\b|checks/i,
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await page.isVisible(".replay"), false);
+  await page.goto(url + "/works/cookeasy/");
+  const repos = await page
+    .locator(".project-links a")
+    .evaluateAll((els) => els.map((a) => [a.href, a.target]));
+  assert.deepEqual(repos, [
+    ["https://github.com/vishalsharma21803/CookEasy-Frontend", "_blank"],
+    ["https://github.com/vishalsharma21803/CookEasy-Backend", "_blank"],
+  ]);
 });
 
 test("Boba stays in the header and process illustrations follow the four stages", async (t) => {
@@ -720,10 +824,10 @@ test("vertical overscroll is disabled without blocking normal page, menu or dial
   await swipe(310, 110);
   await page.waitForFunction(() => scrollY > 0);
   await page.tap("#all");
-  assert.equal(await policy("dialog"), "none");
+  assert.equal(await policy("#projects-dialog"), "none");
   await swipe(280, 105);
   await page.waitForFunction(
-    () => document.querySelector("dialog").scrollTop > 0,
+    () => document.querySelector("#projects-dialog").scrollTop > 0,
   );
   await page.goto(url + "/works/shopping-rewards/");
   assert.equal(await policy("html"), "none");
@@ -770,16 +874,189 @@ test("keyboard menu follows document order on home and case studies", async (t) 
 test("all projects clears only the dialog hash and restores focus", async (t) => {
   const page = await visit(t, { reducedMotion: "reduce" });
   await page.goto(url + "/?ref=case#all");
-  await page.waitForSelector("dialog[open]");
+  await page.waitForSelector("#projects-dialog[open]");
   await page.keyboard.press("Escape");
   await page.waitForURL(url + "/?ref=case");
   await page.waitForSelector("#all:focus");
   await page.reload();
-  assert.equal(await page.isVisible("dialog"), false);
+  assert.equal(await page.isVisible("#projects-dialog"), false);
   await page.goto(url + "/#work");
   await page.click("#all");
-  await page.click("dialog .close");
+  await page.click("#projects-dialog .close");
   assert.equal(new URL(page.url()).hash, "#work");
+});
+
+test("interactive contact form validates, switches topics, submits to Web3Forms and stays accessible", async (t) => {
+  const page = await visit(t, {
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  let submitted = null;
+  await page.route("https://api.web3forms.com/submit", async (route) => {
+    submitted = JSON.parse(route.request().postData() || "{}");
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, message: "Email sent" }),
+    });
+  });
+
+  await page.locator(".invitation a.action").click();
+  await page.waitForSelector("#contact-dialog[open]");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "cf-name");
+
+  // Topic pills update hidden input and placeholder
+  await page.click('.topic-pills button[data-topic="Freelance / Project"]');
+  assert.equal(
+    await page.getAttribute(
+      '.topic-pills button[data-topic="Freelance / Project"]',
+      "aria-pressed",
+    ),
+    "true",
+  );
+
+  // Empty submit triggers accessible validation
+  await page.click(".send-btn");
+  assert.equal(await page.getAttribute("#cf-name", "aria-invalid"), "true");
+  assert.match(await page.innerText("#cf-name-err"), /enter your name/i);
+  assert.match(await page.innerText("#cf-email-err"), /so I can reply/i);
+  // The selected topic swaps the message tip.
+  assert.match(await page.innerText("#cf-message-help"), /timeline/);
+
+  // Fill valid details and test counter
+  await page.fill("#cf-name", "Priya Nair");
+  await page.fill("#cf-email", "priya@example.com");
+  await page.fill("#cf-company", "Tech Recruiter at Acme");
+  await page.fill(
+    "#cf-message",
+    "Hi Vishal, we loved your Deployment Control Center case study and would like to chat about an SDE-1 role.",
+  );
+  assert.match(await page.innerText(".char-count"), /105 \/ 1500/);
+
+  await checkAccessibility(page);
+
+  await page.click(".send-btn");
+  if (submitted) {
+    assert.equal(submitted.name, "Priya Nair");
+    assert.equal(submitted.email, "priya@example.com");
+    assert.equal(submitted.topic, "Freelance / Project");
+    assert.equal(submitted.botcheck, false);
+    await page.waitForSelector(".contact-success:not([hidden])");
+    assert.match(await page.innerText(".success-summary"), /Priya Nair/);
+    assert.match(await page.innerText(".success-summary"), /my inbox/);
+    await page.click(".send-another");
+    await page.waitForSelector(".contact-form-wrap:not([hidden])");
+    // A successful send clears the form so it cannot be re-sent by accident.
+    assert.equal(await page.inputValue("#cf-name"), "");
+    assert.equal(await page.inputValue("#cf-message"), "");
+  } else {
+    // When built without VITE_WEB3FORMS_KEY, offers a graceful mailto fallback.
+    await page.waitForSelector(".form-status.error a[href^='mailto:']");
+  }
+
+  // Mobile layout check inside open dialog
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(() => {
+      const dlg = document.querySelector("#contact-dialog");
+      return dlg.scrollWidth <= dlg.clientWidth + 1;
+    }),
+    true,
+  );
+  await checkAccessibility(page);
+
+  await page.keyboard.press("Escape");
+  assert.equal(await page.isVisible("#contact-dialog"), false);
+  assert.equal(
+    await page.evaluate(() =>
+      document.activeElement?.matches(".invitation a.action"),
+    ),
+    true,
+  );
+});
+
+test("contact form failure keeps focus, offers mailto and hides Boba", async (t) => {
+  const page = await visit(t, {
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  await page.route("https://api.web3forms.com/submit", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: false, message: "Rejected" }),
+    }),
+  );
+  await page.locator(".invitation a.action").click();
+  await page.waitForSelector("#contact-dialog[open]");
+  assert.equal(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector(".boba-layer")).visibility,
+    ),
+    "hidden",
+  );
+  // The close button sits in a solid bar, so scrolled content never
+  // slides underneath it.
+  await page.evaluate(() => {
+    const d = document.querySelector("#contact-dialog");
+    d.scrollTop = d.scrollHeight;
+  });
+  await page.waitForSelector("#contact-dialog.scrolled");
+  assert.equal(
+    await page.evaluate(() => {
+      const bar = document
+        .querySelector(".contact-bar")
+        .getBoundingClientRect();
+      const dlg = document
+        .querySelector("#contact-dialog")
+        .getBoundingClientRect();
+      const x = bar.left + bar.width / 2;
+      const hit = document.elementFromPoint(x, bar.top + bar.height / 2);
+      return Math.abs(bar.top - dlg.top) < 1 && !!hit.closest(".contact-bar");
+    }),
+    true,
+  );
+  await page.evaluate(
+    () => (document.querySelector("#contact-dialog").scrollTop = 0),
+  );
+
+  // Boba's cursor is hidden here, so the system cursor must be visible.
+  await page.evaluate(() =>
+    document.documentElement.classList.add("chasing-berry"),
+  );
+  for (const sel of ["#contact-dialog", "#cf-name", "#cf-message", ".send-btn"])
+    assert.notEqual(
+      await page.$eval(sel, (el) => getComputedStyle(el).cursor),
+      "none",
+      sel,
+    );
+  await page.fill("#cf-email", "someone@domain..com");
+  await page.fill("#cf-name", "Sam");
+  await page.fill("#cf-message", "Line one\nLine two of the note");
+  await page.click(".send-btn");
+  assert.equal(await page.getAttribute("#cf-email", "aria-invalid"), "true");
+  await page.fill("#cf-email", "sam@example.com");
+  await page.click(".send-btn");
+  const href = await page.getAttribute(
+    ".form-status.error a[href^='mailto:']",
+    "href",
+  );
+  assert.match(href, /Line%20one%0D%0ALine%20two/);
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.matches(".send-btn")),
+    true,
+  );
+  assert.equal(
+    await page.inputValue("#cf-message"),
+    "Line one\nLine two of the note",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector(".boba-layer")).visibility,
+    ),
+    "visible",
+  );
 });
 
 test("a blocked module leaves usable navigation, projects, services and contact", async (t) => {

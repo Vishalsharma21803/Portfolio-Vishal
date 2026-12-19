@@ -1,12 +1,14 @@
 import "./boba.js";
 import { initWork } from "./work.js";
 import { initHome } from "./interactions.js";
+import { initContactForm } from "./contact-form.js";
 import "./case.css";
 import { revealStories, releaseDemo } from "./motion.js";
 const select = (query) => document.querySelector(query);
 if (document.querySelector(".hero")) {
   initWork();
   initHome();
+  initContactForm();
 } else {
   const tabs = document.querySelectorAll(".scenes button");
   const screens = document.querySelectorAll(".example");
@@ -52,6 +54,10 @@ document.addEventListener("keydown", (e) => {
 select("header").addEventListener("focusout", (e) => {
   if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
 });
+
+document
+  .querySelectorAll("[data-year]")
+  .forEach((node) => (node.textContent = new Date().getFullYear()));
 
 let copyTimer;
 select(".email button").onclick = async () => {

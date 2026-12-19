@@ -17,3 +17,5 @@ jobs:
       - run: npm test
       - run: npm run test:browsers
       - run: npm run build
+        env:
+          VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
