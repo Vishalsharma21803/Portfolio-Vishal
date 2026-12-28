@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/resume",
+      "destination": "/Vishal-Sharma-Resume.pdf",
+      "permanent": false
+    }
+  ]
+}
