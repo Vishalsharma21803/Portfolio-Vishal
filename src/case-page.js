@@ -2,6 +2,33 @@ import { parse, parseFragment, serialize } from "parse5";
 import { work, pathFor } from "./projects.js";
 
 const notes = {
+  prdock: {
+    intro:
+      "Live previews for pull requests, with optional AI reviews and browser tests.",
+    brief:
+      "A diff can look right and still break the page, or fail on a migration once the tables hold real data. I wanted to open each change, use it and test it before it was merged, on a server I control.",
+    alt: "The PRDock dashboard, where each preview is a shipping container in a dockyard",
+    color: "#0e5a74",
+    paper: "#d6e7ec",
+    brand: "PRDock",
+    views: [
+      [
+        "Open a preview",
+        "Pull request 42",
+        "Previews",
+        "Each pull request gets its own link and its own database. When you push again, the link stays the same and only the new migrations run. Pull requests from forks wait for approval.",
+        ["Web app|Live", "API|Live", "PostgreSQL|Seeded copy"],
+      ],
+      [
+        "Review and test",
+        "Review finished",
+        "Quality",
+        "Gitleaks removes secrets before Claude reads the change and comments on the exact lines. Playwright then tries the feature in a browser, checks each failure twice and records a video. A test that passes can be saved and replayed without AI.",
+        ["Secrets|None found", "Review|2 comments", "Browser test|Passed"],
+      ],
+    ],
+    foot: "See the change before you merge it",
+  },
   deploy: {
     intro: "A shared view of releases across Azure DevOps, Linode and AWS.",
     brief:
@@ -201,6 +228,8 @@ const hero = (p) =>
 // Close-up views show the next action in each workflow.
 function detail(scene) {
   const snippets = {
+    prdock:
+      '<div class="log-view"><b>●　●　●</b><span>✓　Open the shop</span><span>✓　Add to cart</span><span>✓　Cart shows 1 item</span></div>',
     rewards: '<div class="award"><b>✓</b>Entry confirmed</div>',
     cook: '<div class="saved-dish"><img src="/pasta.webp" alt="" loading="lazy"><b>♥　Saved</b></div>',
     records: '<div class="track"><b>✓</b><i></i><b>✓</b><i></i><b>✓</b></div>',
@@ -214,7 +243,12 @@ function detail(scene) {
 
 function screen(d, v, i, phone) {
   const [, heading, group, , items] = v;
-  const photos = { rewards: "shoe", cook: "pasta", store: "feature-store" };
+  const photos = {
+    prdock: "prdock-yard",
+    rewards: "shoe",
+    cook: "pasta",
+    store: "feature-store",
+  };
   const visual = photos[d.scene];
   const bars = [
     36, 62, 48, 74, 30, 48, 60, 51, 75, 90, 65, 40, 63, 88, 94, 78, 88, 68, 91,
@@ -296,7 +330,7 @@ function story(p) {
  <dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
  </section>
  <section class="chapter"><h2>The brief</h2><p>${d.brief}</p></section>
- <section class="chapter"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${d.tech.map((t) => `<span>${t}</span>`).join("")}</div>${d.links?.length ? `<div class="project-links">${d.links.map((l) => `<a class="under" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}</div>` : ""}</div></section>
+ <section class="chapter"><h2>My approach</h2><div><p>${d.approach}</p><div class="tags">${(d.stack ?? d.tech).map((t) => `<span>${t}</span>`).join("")}</div>${d.links?.length ? `<div class="project-links">${d.links.map((l) => `<a class="under" href="${l.href}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}</div>` : ""}</div></section>
  <section class="showcase">
  <div class="lead"><h2>Inside the project</h2><p>${p.scene === "deploy" ? "Follow a simulated release from build to health check. Replay it or inspect the service logs." : "Explore two parts of the workflow. These are concept views with sample data."}</p></div>
  <div class="scenes" role="group" aria-label="Choose a workflow">

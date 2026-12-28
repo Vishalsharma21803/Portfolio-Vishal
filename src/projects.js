@@ -1,5 +1,37 @@
 export const work = [
   {
+    title: "PRDock",
+    slug: "prdock",
+    scene: "prdock",
+    category: "Developer platform",
+    year: 2026,
+    role: "Full-stack",
+    team: "Personal project",
+    desc: "Reading a pull request rarely shows whether the change works. PRDock gives each one a live link and its own database, and can review the code and test it in a browser.",
+    tech: ["TypeScript", "PostgreSQL", "Docker", "Playwright", "Claude API"],
+    stack: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "Prisma",
+      "Redis (BullMQ)",
+      "Docker",
+      "Traefik",
+      "Playwright",
+      "Claude API",
+      "Gitleaks",
+    ],
+    number: "18",
+    unit: "public repos tested",
+    art: "prdock",
+    approach:
+      "PRDock keeps comparing what should be running with what is. GitHub webhooks and the dashboard record the desired state in PostgreSQL, a BullMQ queue hands out the work, and a Docker worker builds each preview behind Traefik. Every pull request gets its own copy of a migrated, seeded database, so only the new migrations run, against tables that already hold data.",
+    result:
+      "Previews recover from crashes and remove themselves when a pull request closes. I tested PRDock without configuration across 18 public repos. It also hosts live apps from the main branch. New migrations are tried on a copy of the data first, and each app has daily backups and a one-version rollback.",
+  },
+  {
     title: "Deployment Control Center",
     slug: "deployment-control-center",
     scene: "deploy",
@@ -79,7 +111,7 @@ export const work = [
     approach:
       "I built modules for creating and updating records with permissions based on staff roles. Priority reflects the deadline, and each status shows whether documents have arrived or been filed.",
     result:
-      "More than twelve staff use the platform. I also walked through both the employee and client portals during QA to find points where users could get stuck before release.",
+      "More than twelve staff use the platform. It replaced over 5,000 spreadsheet records, and each one now shows its deadline, whether documents have arrived and its filing status.",
   },
   {
     title: "Cloud Deployment",

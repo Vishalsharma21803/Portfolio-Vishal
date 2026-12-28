@@ -114,6 +114,57 @@
 .cover small {
   font: inherit;
 }
+.prdock {
+  background: #3b3533;
+}
+.prdock img {
+  object-position: 62% 50%;
+}
+.pr-card {
+  position: absolute;
+  left: 6%;
+  bottom: 6%;
+  background: #fffcf6;
+  color: #171717;
+  border-radius: 2.8cqmin;
+  padding: 3cqmin 3.4cqmin;
+  font-size: clamp(11px, 2.7cqmin, 26px);
+  font-weight: 540;
+  letter-spacing: -0.025em;
+  box-shadow: 0 1cqw 4cqw #0006;
+  transition: transform 0.6s var(--spring);
+}
+.project:hover .pr-card {
+  transform: translateY(-1.4cqw);
+}
+.pr-card strong {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5em;
+  font-size: 1.55em;
+  letter-spacing: -0.05em;
+}
+.pr-card strong span {
+  font-size: 0.6em;
+  letter-spacing: -0.02em;
+  background: #c0f773;
+  border-radius: 3em;
+  padding: 0.3em 0.85em;
+}
+.pr-card ul {
+  list-style: none;
+  margin: 0.7em 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45em;
+}
+.pr-card li:before {
+  content: "✓";
+  color: #0b7a4b;
+  font-weight: 800;
+  margin-right: 0.55em;
+}
 .deploy {
   background: #ed4306;
 }

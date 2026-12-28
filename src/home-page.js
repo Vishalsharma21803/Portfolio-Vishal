@@ -11,15 +11,20 @@ import {
   siGithub,
   siPostman,
   siFirebase,
+  siRedis,
+  siClaude,
 } from "simple-icons";
+import { playwrightLogo } from "./playwright-logo.js";
 const stackIcons = [
   siReact,
   siTypescript,
   siNodedotjs,
   siPostgresql,
   siMongodb,
+  siRedis,
   siFirebase,
   siDocker,
+  siClaude,
   siGit,
 ];
 const siAws = {
@@ -30,6 +35,7 @@ const siAzure = {
   title: "Azure",
   markup: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0078D4" d="M13.05 2.5L6.2 18.8h4.9l4.4-10.8 2.8 7.3h-4.7l-1.9 3.5H21.5L15.1 2.5h-2.05z"/><path fill="#50E6FF" d="M10.4 3.6L2.5 18.8h4.1L12.7 4.4 10.4 3.6z"/></svg>`,
 };
+const siPlaywright = { title: "Playwright", markup: playwrightLogo };
 const icon = (item, color) =>
   item.markup ||
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#${color || item.hex}" d="${item.path}"/></svg>`;
@@ -62,11 +68,12 @@ const services = [
     scene: "cook",
     title: "Databases",
     desc: "Data models, search and role-based access.",
-    text: "I designed PostgreSQL and MongoDB schemas for client portals and 100+ recipes.",
+    text: "I designed PostgreSQL and MongoDB schemas and built PRDock to give every preview its own seeded database.",
     bg: "#ffb7a0",
     items: [
       { item: siPostgresql, label: "PostgreSQL" },
       { item: siMongodb, label: "MongoDB" },
+      { item: siRedis, label: "Redis" },
     ],
   },
   {
@@ -79,6 +86,17 @@ const services = [
       { item: siDocker, label: "Docker", color: "2496ED" },
       { item: siAws, label: "AWS" },
       { item: siAzure, label: "Azure" },
+    ],
+  },
+  {
+    scene: "prdock",
+    title: "AI & testing",
+    desc: "Code reviews, browser tests and AI workflows.",
+    text: "I used the Claude API to review pull requests and Playwright to try each change in a real browser.",
+    bg: "#f7c6d9",
+    items: [
+      { item: siClaude, label: "Claude API" },
+      { item: siPlaywright, label: "Playwright" },
     ],
   },
   {
@@ -98,6 +116,7 @@ const services = [
 const arrow =
   '<svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>';
 const mockups = {
+  prdock: `<img loading="lazy" alt="" src="/prdock-yard.webp"><div class="pr-card"><strong>PR 42<span>Live</span></strong><ul><li>Preview ready</li><li>Review posted</li><li>Browser test passed</li></ul></div>`,
   deploy: `<img loading="lazy" alt="" src="/deployment-engine.webp"><div class="pipeline-strip"><span>Build</span><i></i><span>Push</span><i></i><span>Deploy</span></div>`,
   rewards: `<img loading="lazy" src="/shoe.webp" alt=""><div class="balance"><b>✳</b><span>Rewards balance<strong>2,450 pts</strong></span></div><div class="earned"><b>✓</b><span>Purchase confirmed<strong>+250 points</strong></span></div>`,
   cook: `<img loading="lazy" src="/pasta.webp" alt=""><div class="recipe"><strong>CookEasy</strong><span>♡ Save</span></div><div class="pasta">Rigatoni alla vodka<span>30 min　·　Serves 4</span></div>`,

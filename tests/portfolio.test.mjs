@@ -59,7 +59,10 @@ test("production assets and privacy boundary", async () => {
   }
   const pdf = await fetch(url + "/Vishal-Sharma-Resume.pdf");
   assert.equal(pdf.headers.get("content-type"), "application/pdf");
-  assert.equal((await pdf.arrayBuffer()).byteLength, 67131);
+  assert.deepEqual(
+    Buffer.from(await pdf.arrayBuffer()),
+    await readFile("public/Vishal-Sharma-Resume.pdf"),
+  );
   const portrait = await fetch(url + "/vishal-about.jpg");
   assert.equal(portrait.headers.get("content-type"), "image/jpeg");
   assert.deepEqual(
@@ -80,7 +83,7 @@ test("desktop navigation, download, intro links, and clipboard", async (t) => {
   );
   await page.click(".intro a");
   assert.equal(new URL(page.url()).hash, "#work");
-  assert.equal(await page.locator(".project").count(), 4);
+  assert.equal(await page.locator(".project").count(), 5);
   assert.equal(await page.locator("#faq,[href='#faq']").count(), 0);
   for (const link of await page.locator(".columns a").all()) {
     const path = await link.getAttribute("href");
@@ -388,8 +391,9 @@ test("services with hover and keyboard, project index and résumé links", async
   const expectedTiles = [
     ["React", "TypeScript"],
     ["Node.js", "Express", "Firebase"],
-    ["PostgreSQL", "MongoDB"],
+    ["PostgreSQL", "MongoDB", "Redis"],
     ["Docker", "AWS", "Azure"],
+    ["Claude API", "Playwright"],
     ["Git", "GitHub", "Postman"],
   ];
   for (const [i, button] of (
@@ -399,7 +403,7 @@ test("services with hover and keyboard, project index and résumé links", async
     else await button.focus();
     assert.equal(await button.getAttribute("aria-pressed"), "true");
     assert.ok(
-      (await page.innerText(".preview")).includes("0" + (i + 1) + " / 05"),
+      (await page.innerText(".preview")).includes("0" + (i + 1) + " / 06"),
     );
     const labels = await page
       .locator(".preview > div:not([hidden]) .tile span")
@@ -410,8 +414,9 @@ test("services with hover and keyboard, project index and résumé links", async
   assert.ok((await page.locator(".timeline .tags span").count()) >= 20);
   assert.equal(
     await page.getAttribute(".file .under", "href"),
-    "/Vishal-Sharma-Resume.pdf",
+    "https://drive.google.com/file/d/14ozBSFur_cLW9aW3ILXl3bs-U0_LrQal/view?usp=sharing",
   );
+  assert.match(await page.innerText(".timeline"), /8\.44 CGPA/);
   for (const [id, label] of [
     ["#work", "Work"],
     ["#services", "Services"],
@@ -432,7 +437,7 @@ test("services with hover and keyboard, project index and résumé links", async
   }
   assert.ok((await page.innerText(".local time")).length > 3);
   await page.click("#all");
-  assert.equal(await page.locator(".index-row").count(), 7);
+  assert.equal(await page.locator(".index-row").count(), 8);
   await page.locator(".index-row").last().click();
   assert.equal(await page.innerText("h1"), "Electronics Store");
   assert.equal(
@@ -446,11 +451,11 @@ test("services with hover and keyboard, project index and résumé links", async
     "contain",
   );
   await page.click(".following");
-  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+  assert.equal(await page.innerText("h1"), "PRDock");
   await page.click(".case-start a");
   assert.equal(
     await page.locator("#projects-dialog[open] .index-row").count(),
-    7,
+    8,
   );
   await page.keyboard.press("Escape");
   assert.equal(await page.isVisible("#projects-dialog"), false);
@@ -477,6 +482,7 @@ test("desktop project stack stays interactive in motion", async (t) => {
 test("keyboard users can return to an earlier pinned card", async (t) => {
   const page = await visit(t);
   await page.locator(".project .case-link").last().focus();
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
@@ -527,7 +533,7 @@ test("following the hero link keeps the first case study accessible in a tall de
       ) < 2,
   );
   await page.click(".project .case-link");
-  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+  assert.equal(await page.innerText("h1"), "PRDock");
 });
 test("case studies open directly, switch examples and fit phone, tablet and desktop screens", async (t) => {
   const page = await visit(t, { reducedMotion: "reduce" });
@@ -774,7 +780,7 @@ test("Boba stays on screen and keeps dialog and case study controls clickable", 
     "pointer",
   );
   await page.locator(".index-row").first().click();
-  await page.waitForURL("**/works/deployment-control-center/");
+  await page.waitForURL("**/works/prdock/");
   await page.mouse.move(465, 384);
   await page.waitForSelector(".companion");
   await page.waitForSelector(".pixel-heart");
@@ -1064,9 +1070,9 @@ test("a blocked module leaves usable navigation, projects, services and contact"
   await page.route("**/*.js", (r) => r.abort());
   await page.reload();
   await page.waitForSelector(".opening", { state: "hidden" });
-  assert.equal(await page.locator(".project .case-link").count(), 4);
-  assert.equal(await page.locator(".skills a").count(), 5);
-  assert.equal(await page.locator(".tools span").count(), 8);
+  assert.equal(await page.locator(".project .case-link").count(), 5);
+  assert.equal(await page.locator(".skills a").count(), 6);
+  assert.equal(await page.locator(".tools span").count(), 10);
   assert.equal(
     await page
       .locator(".wordmark span")
@@ -1082,9 +1088,9 @@ test("a blocked module leaves usable navigation, projects, services and contact"
   await page.click('nav [href="#work"]');
   await page.click("#all");
   await page.waitForSelector("#project-list .index-row");
-  assert.equal(await page.locator(".index-row:visible").count(), 7);
+  assert.equal(await page.locator(".index-row:visible").count(), 8);
   await page.locator(".index-row").first().click();
-  assert.equal(await page.innerText("h1"), "Deployment Control Center");
+  assert.equal(await page.innerText("h1"), "PRDock");
   await page.click(".case-start a");
   await page.waitForSelector("#project-list .index-row");
   await page.locator(".skills a").first().click();
